@@ -1,0 +1,30 @@
+name: Daily HK Stock News Bot
+
+on:
+  schedule:
+    # UTC 時間 00:30 = 香港時間 (UTC+8) 早上 08:30
+    - cron: '30 0 * * *'
+  workflow_dispatch: # 允許你在網頁上隨時手動按按鈕測試！
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 1. 取得代碼
+        uses: actions/checkout@v4
+
+      - name: 2. 安裝 Python 環境
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 3. 安裝所需套件
+        run: pip install feedparser openai
+
+      - name: 4. 執行港股情報篩選並寄信
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          SENDER_EMAIL: ${{ secrets.SENDER_EMAIL }}
+          APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
+          RECEIVER_EMAIL: ${{ secrets.RECEIVER_EMAIL }}
+        run: python finaninfo.py
