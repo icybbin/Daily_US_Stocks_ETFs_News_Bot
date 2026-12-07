@@ -40,7 +40,7 @@ print(f"成功抓取到 {len(news_list)} 條新聞！")
 
 # 3. 呼叫 OpenRouter 免費 AI 模型篩選港股熱點
 client = OpenAI(
-    base_url="https://openrouter.ai",
+    base_url="https://openrouter.ai/api/v1",
     api_key=OPENROUTER_API_KEY,
 )
 
@@ -70,7 +70,7 @@ msg["Subject"] = Header("📈 每日港股與財經熱點 AI 篩選簡報", "utf
 msg["From"] = SENDER_EMAIL
 msg["To"] = RECEIVER_EMAIL
 
-with smtplib.SMTP_SSL("https://gmail.com", 465) as server:
+with smtplib.SMTP_SSL("gmail.com", 465) as server:
     server.login(SENDER_EMAIL, APP_PASSWORD)
     server.sendmail(SENDER_EMAIL, [RECEIVER_EMAIL], msg.as_string())
 
