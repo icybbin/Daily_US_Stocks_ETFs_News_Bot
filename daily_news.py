@@ -7,13 +7,15 @@ import smtplib
 from email.mime.text import MIMEText
 from email.header import Header
 
-# 1. 從 GitHub 安全保險箱讀取密鑰（保護隱私不外洩）
+# 1. 從 GitHub 安全保險箱讀取密鑰
 OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY")
 SENDER_EMAIL = os.environ.get("SENDER_EMAIL")
 APP_PASSWORD = os.environ.get("APP_PASSWORD")
 RECEIVER_EMAIL = os.environ.get("RECEIVER_EMAIL")
 
-# 2. 抓取香港財經新聞（RTHK 財經 + Google 新聞港股）
+print("開始執行任務...", flush=True)
+
+# 2. 抓取香港財經新聞
 context = ssl._create_unverified_context()
 headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'}
 
@@ -33,15 +35,16 @@ for url in rss_urls:
             summary = getattr(entry, "summary", "")
             news_list.append(f"- {entry.title}: {summary}")
     except Exception as e:
-        print(f"抓取 {url} 失敗: {e}")
+        print(f"抓取 {url} 失敗: {e}", flush=True)
 
 raw_news_text = "\n".join(news_list)
-print(f"成功抓取到 {len(news_list)} 條新聞！")
+print(f"步驟 1 完成：成功抓取到 {len(news_list)} 條新聞！正在呼叫 AI...", flush=True)
 
-# 3. 呼叫 OpenRouter 免費 AI 模型篩選港股熱點
+# 3. 呼叫 OpenRouter 免費 AI 模型（設定 40 秒超時）
 client = OpenAI(
     base_url="https://openrouter.ai/api/v1",
     api_key=OPENROUTER_API_KEY,
+    timeout=40.0,
 )
 
 prompt = f"""
@@ -63,15 +66,17 @@ response = client.chat.completions.create(
     ]
 )
 html_report = response.choices[0].message.content
+print("步驟 2 完成：AI 分析完成！正在連線 Gmail 寄信...", flush=True)
 
-# 4. 透過 Gmail 自動發送 HTML 郵件
+# 4. 透過 Gmail 自動發送 HTML 郵件（設定 25 秒超時）
 msg = MIMEText(html_report, "html", "utf-8")
 msg["Subject"] = Header("📈 每日港股與財經熱點 AI 篩選簡報", "utf-8")
 msg["From"] = SENDER_EMAIL
 msg["To"] = RECEIVER_EMAIL
 
-with smtplib.SMTP_SSL("gmail.com", 465) as server:
+with smtplib.SMTP_SSL("gmail.com", 465, timeout=25) as server:
     server.login(SENDER_EMAIL, APP_PASSWORD)
     server.sendmail(SENDER_EMAIL, [RECEIVER_EMAIL], msg.as_string())
 
-print("今日港股簡報雲端發送成功！")
+print("步驟 3 完成：今日港股簡報雲端發送成功！", flush=True)
+
