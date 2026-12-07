@@ -18,8 +18,8 @@ context = ssl._create_unverified_context()
 headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'}
 
 rss_urls = [
-    "https://rthk.hk",
-    "https://google.com"
+    "http://www.news.gov.hk/rss/news/topstories_zh.xml",
+    "https://www.hkex.com.hk/Services/RSS-Feeds/News-Releases?sc_lang=zh-HK"
 ]
 
 news_list = []
@@ -70,7 +70,7 @@ msg["Subject"] = Header("📈 每日港股與財經熱點 AI 篩選簡報", "utf
 msg["From"] = SENDER_EMAIL
 msg["To"] = RECEIVER_EMAIL
 
-with smtplib.SMTP_SSL("gmail.com", 465) as server:
+with smtplib.SMTP_SSL("https://gmail.com", 465) as server:
     server.login(SENDER_EMAIL, APP_PASSWORD)
     server.sendmail(SENDER_EMAIL, [RECEIVER_EMAIL], msg.as_string())
 
