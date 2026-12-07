@@ -70,7 +70,7 @@ msg["Subject"] = Header("📈 每日港股與財經熱點 AI 篩選簡報", "utf
 msg["From"] = SENDER_EMAIL
 msg["To"] = RECEIVER_EMAIL
 
-with smtplib.SMTP_SSL("https://gmail.com", 465) as server:
+with smtplib.SMTP_SSL("gmail.com", 465) as server:
     server.login(SENDER_EMAIL, APP_PASSWORD)
     server.sendmail(SENDER_EMAIL, [RECEIVER_EMAIL], msg.as_string())
 
