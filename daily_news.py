@@ -121,16 +121,16 @@ for symbol, (en_name, zh_name) in WATCHLIST.items():
 stock_text = "\n".join(stock_lines)
 
 if LANGUAGE == "EN":
-    tbl_title = "📊 US Stocks & ETFs Market Watch & Trends"
-    chart_title = "📉 30-Day Price & Moving Average Charts"
+    tbl_title = "US Stocks & ETFs Market Watch & Trends"
+    chart_title = "30-Day Price & Moving Average Charts"
     col_ticker, col_price, col_chg, col_trend = "Ticker", "Close", "Change", "Trend Status"
 elif LANGUAGE == "ZH":
-    tbl_title = "📊 美股與 ETF 最新行情與均線趨勢"
-    chart_title = "📉 重點 ETF 近 30 日走勢圖"
+    tbl_title = "美股與 ETF 最新行情與均線趨勢"
+    chart_title = "重點 ETF 近 30 日走勢圖"
     col_ticker, col_price, col_chg, col_trend = "標的", "收盤價", "日漲跌", "趨勢狀態"
 else:
-    tbl_title = "📊 US Stocks & ETFs Market Watch | 美股與 ETF 行情趨勢"
-    chart_title = "📉 30-Day Price Trend Charts | 近 30 日走勢圖"
+    tbl_title = "US Stocks & ETFs Market Watch | 美股與 ETF 行情趨勢"
+    chart_title = "30-Day Price Trend Charts | 近 30 日走勢圖"
     col_ticker, col_price, col_chg, col_trend = "Ticker / 標的", "Close / 收盤價", "Change / 日漲跌", "Trend / 趨勢狀態"
 
 charts_html = ""
@@ -183,22 +183,68 @@ client = OpenAI(
 if LANGUAGE == "EN":
     lang_instruction = "Write the entire report in clear, professional English."
     sys_role = "You are a senior US equity and ETF financial editor. Output clean HTML only."
-    email_subject = "📈 Daily US Stocks & ETFs AI Market Briefing"
+    email_subject = "Daily US Stocks & ETFs AI Market Briefing"
 elif LANGUAGE == "ZH":
     lang_instruction = "Write the entire report in clear, professional Traditional Chinese."
     sys_role = "You are a senior US equity and ETF financial editor writing in Traditional Chinese. Output clean HTML only."
-    email_subject = "📈 每日美股與 ETF 趨勢 AI 篩選簡報"
+    email_subject = "每日美股與 ETF 趨勢 AI 篩選簡報"
 else:
     lang_instruction = "Write in English & Traditional Chinese BILINGUAL format: for every heading and bullet point, write the English version first, immediately followed by the Traditional Chinese translation on the next line."
     sys_role = "You are a bilingual (English & Traditional Chinese) US equity financial editor. Output clean HTML only."
-    email_subject = "📈 Daily US Stocks & ETFs AI Briefing | 每日美股與 ETF 雙語簡報"
+    email_subject = "Daily US Stocks & ETFs AI Briefing | 每日美股與 ETF 雙語簡報"
 
 prompt = f"""
 You are a professional US equity and ETF analyst. Based on the [Watchlist Market Data] and [Latest US Financial News] below, create a comprehensive daily briefing.
 {lang_instruction}
-Format directly as clean HTML using <h3>, <ul>, <li>, <p> tags (do NOT wrap in ```html code blocks), containing two sections:
-1. [Market & Watchlist Trend Summary] (3 concise takeaways analyzing current US market momentum, ETF trends, and sector rotation)
-2. [Top 5 Key US Stock & ETF News] (Select the 5 most impactful news items. For each item include: Core Event, Related Tickers, Bullish/Bearish Impact & Detailed Commentary)
+
+CRITICAL FORMATTING RULES:
+1. Output raw, clean HTML ONLY (do NOT wrap in ```html code blocks).
+2. DO NOT use <ul> or <li> bullet lists anywhere in your response (no black bullet dots before English or Chinese text).
+3. Strictly follow the exact <div> card layout and inline CSS styles shown in the template below.
+4. Ensure generous spacing between each news item.
+
+<h3 style="color: #111; border-bottom: 2px solid #1a73e8; padding-bottom: 6px; margin-top: 24px; margin-bottom: 16px;">
+    1. Market & Watchlist Trend Summary | 市場與觀察清單趨勢總結
+</h3>
+
+<div style="background-color: #ffffff; border: 1px solid #e0e0e0; border-radius: 6px; padding: 12px 16px; margin-bottom: 12px;">
+    <div style="font-size: 14px; color: #111; margin-bottom: 4px;">
+        <b>[English Takeaway Title]:</b> English concise analysis sentence.
+    </div>
+    <div style="font-size: 13px; color: #555;">
+        <b>[繁體中文重點標題]：</b>繁體中文簡潔分析（注意：前面不要加任何圓點或符號）。
+    </div>
+</div>
+<!-- Repeat the above takeaway <div> block for 3 takeaways total -->
+
+<h3 style="color: #111; border-bottom: 2px solid #1a73e8; padding-bottom: 6px; margin-top: 28px; margin-bottom: 16px;">
+    2. Top 5 Key US Stock & ETF News | 美股與 ETF 五大重點新聞
+</h3>
+
+<div style="background-color: #f8f9fa; border: 1px solid #e8eaed; border-left: 4px solid #1a73e8; border-radius: 6px; padding: 14px 16px; margin-bottom: 20px;">
+    <div style="font-size: 16px; font-weight: bold; color: #111; line-height: 1.4;">
+        1. [Catchy English News Headline]
+    </div>
+    <div style="font-size: 14px; font-weight: bold; color: #444; margin-top: 2px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed #dcdcdc;">
+        [吸引人的繁體中文新聞主標題]
+    </div>
+    <div style="font-size: 13px; margin-bottom: 8px;">
+        <b>🎯 Related Tickers / 相關標的：</b> <span style="color: #1a73e8; font-weight: bold;">TICKER1, TICKER2</span>
+    </div>
+    <div style="font-size: 14px; color: #222; margin-bottom: 2px;">
+        <b>📌 Core Event / 核心事件：</b> English summary of the event.
+    </div>
+    <div style="font-size: 13px; color: #555; margin-bottom: 10px;">
+        繁體中文事件摘要。
+    </div>
+    <div style="font-size: 14px; color: #222; margin-bottom: 2px;">
+        <b>💡 Impact & Commentary / 多空影響與點評：</b> <b>[Bullish / Bearish / Neutral]</b> English detailed commentary.
+    </div>
+    <div style="font-size: 13px; color: #555;">
+        <b>[偏多 / 偏空 / 中性]</b> 繁體中文詳細解讀與影響分析。
+    </div>
+</div>
+<!-- Repeat the above news card <div> block for all 5 news items (numbered 1 to 5), keeping margin-bottom: 20px between each card -->
 
 [Watchlist Market Data]:
 {stock_text}
@@ -218,6 +264,8 @@ try:
         ]
     )
     ai_report = response.choices[0].message.content
+    if ai_report:
+        ai_report = ai_report.replace("```html", "").replace("```", "").strip()
 except Exception as e:
     print(f"AI model error: {e}", flush=True)
 
