@@ -131,7 +131,7 @@ print(f"Step 2 complete: Fetched {len(news_list)} US news articles! Calling AI..
 
 # 4. Call OpenRouter free AI model (with fast timeout & fallback models)
 client = OpenAI(
-    base_url="https://openrouter.ai",
+    base_url="https://openrouter.ai/api/v1",
     api_key=OPENROUTER_API_KEY,
     timeout=25.0,
     max_retries=0,
