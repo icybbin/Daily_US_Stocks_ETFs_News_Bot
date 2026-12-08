@@ -72,7 +72,7 @@ Hi! 這是一個基於 **Python**、**yfinance**、**Matplotlib**、**OpenRouter
 * **可切換語言模式（`LANGUAGE`）**：支援 `"BILINGUAL"`（英繁雙語對照）、`"EN"`（純英文）與 `"ZH"`（純繁中）三種輸出模式。
 * **零伺服器全自動排程**：利用 **GitHub Actions** 雲端定時自動執行，並透過 Gmail SMTP 穩定寄送 HTML 簡報。
 
-### 🛠️ 技術棧 (Tech Stack)
+### 🛠️ 技術棧
 
 * **程式語言**：Python 3.11+
 * **金融數據與繪圖**：`yfinance`、`matplotlib`
