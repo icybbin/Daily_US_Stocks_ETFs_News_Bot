@@ -89,8 +89,8 @@ context = ssl._create_unverified_context()
 headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'}
 
 rss_urls = [
-    "https://google.com",
-    "https://yahoo.com"
+    "https://cnbc.com",
+    "https://dowjones.io"
 ]
 
 news_list = []
@@ -111,7 +111,7 @@ print(f"步驟 2 完成：成功抓取到 {len(news_list)} 條美股新聞！正
 
 # 4. 呼叫 OpenRouter 免費 AI 模型分析美股與 ETF
 client = OpenAI(
-    base_url="https://openrouter.ai",
+    base_url="https://openrouter.ai/api/v1",
     api_key=OPENROUTER_API_KEY,
     timeout=40.0,
 )
