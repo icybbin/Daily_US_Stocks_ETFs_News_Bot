@@ -19,7 +19,7 @@ jobs:
           python-version: '3.11'
 
       - name: 3. 安裝所需套件
-        run: pip install feedparser openai yfinance
+        run: pip install feedparser openai yfinance matplotlib
 
       - name: 4. 執行港股情報篩選並寄信
         env:
