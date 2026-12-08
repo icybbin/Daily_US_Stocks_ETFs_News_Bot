@@ -43,14 +43,14 @@ Every trading day, the bot fetches real-time closing prices, calculates moving a
 
 這是一個基於 **Python**、**yfinance**、**Matplotlib**、**OpenRouter AI** 與 **GitHub Actions** 打造的自動化美股與 ETF 情報聚合與視覺化簡報工具。
 
-系統每個交易日自動抓取最新收盤行情、計算均線趨勢（MA5 與 MA20）、繪製表格迷你走勢圖（Sparklines）與近 30 日均線大圖，並透過大語言模型（LLM）精選五大核心財經新聞與多空點評，最終生成排版美觀的響應式 HTML 郵件發送至指定信箱。
+系統每個交易日自動抓取最新收盤行情、計算均線趨勢、繪製表格迷你走勢圖與近30日均線大圖，並透過大語言模型（LLM）精選五大核心財經新聞與多空點評，最終生成排版美觀的響應式HTML郵件發送至指定信箱。
 
 ### ✨ 核心功能
 
 * **美股行情追蹤與均線多空判斷**：透過 `yfinance` 自動抓取美股大盤指數 ETF（`SPY`、`QQQ`、`VOO`、`VTI`）及科技龍頭股（`NVDA`、`AAPL`、`MSFT`、`TSLA`）最新數據，並結合 **5日均線（MA5）** 與 **20日均線（MA20）** 自動判定「強勢多頭」、「震盪偏多」、「震盪偏弱」與「弱勢空頭」。
 * **內嵌迷你折線圖與 30 日趨勢大圖**：使用 `Matplotlib` 在記憶體中即時繪製每檔標的的 30 日迷你走勢圖（Sparklines）以及重點 ETF 的近 30 日均線圖表，並透過 MIME `Content-ID` 技術直接內嵌於郵件正文，無需依賴外部圖床。
 * **多模型備援 AI 新聞去噪與多空點評**：自動彙整最新美股新聞並過濾重複資訊，接入 **OpenRouter API** 並內建多組免費模型自動輪詢機制（`Llama 3.3 70B`、`Qwen 3`、`Mistral` 等），精煉出「市場趨勢總結」與「五大重點新聞卡片」，附帶**偏多 / 偏空 / 中性**彩色徽章標籤。
-* **一鍵切換語言模式（`LANGUAGE`）**：支援 `"BILINGUAL"`（英繁雙語對照）、`"EN"`（純英文）與 `"ZH"`（純繁體中文）三種輸出模式。
+* **可切換語言模式（`LANGUAGE`）**：支援 `"BILINGUAL"`（英繁雙語對照）、`"EN"`（純英文）與 `"ZH"`（純繁中）三種輸出模式。
 * **零伺服器全自動排程**：利用 **GitHub Actions** 雲端定時自動執行，並透過 Gmail SMTP 穩定寄送 HTML 簡報。
 
 ### 🛠️ 技術棧 (Tech Stack)
@@ -58,14 +58,14 @@ Every trading day, the bot fetches real-time closing prices, calculates moving a
 * **程式語言**：Python 3.11+
 * **金融數據與繪圖**：`yfinance`、`matplotlib`
 * **AI 分析介面**：`openai` SDK 串接 **OpenRouter API**（支援多模型自動備援）
-* **郵件與自動化部署**：`smtplib`（MIME HTML 與內嵌圖片）、**GitHub Actions**、**GitHub Secrets**
+* **郵件與自動化部署**：`smtplib`、**GitHub Actions**、**GitHub Secrets**
 
 ### ⚙️ 部署與環境變數設定
 
 1. **Fork 或複製**本專案至你的 GitHub 帳號。
-2. 前往專案的 **Settings -> Secrets and variables -> Actions**，新增以下四個機密變數（Repository Secrets）：
-   * `OPENROUTER_API_KEY`：從 [OpenRouter](https://openrouter.ai) 申請的 API 金鑰。
-   * `SENDER_EMAIL`：負責寄信的 Gmail 信箱帳號。
-   * `APP_PASSWORD`：Google 帳號生成的 16 位元[應用程式密碼](https://google.com)。
+2. 前往專案的 **Settings -> Secrets and variables -> Actions**，新增以下四個Repository Secrets：
+   * `OPENROUTER_API_KEY`：從 [OpenRouter](https://openrouter.ai)申請的API KEY。
+   * `SENDER_EMAIL`：負責寄信的Gmail 信箱帳號。
+   * `APP_PASSWORD`：Google帳號生成的16位元[應用程式密碼]。
    * `RECEIVER_EMAIL`：接收每日美股簡報的目標信箱。
 3. *（選填）* 可直接在 `daily_news.py` 頂部自訂 `LANGUAGE` 語言模式、`WATCHLIST` 觀察清單或 `CHART_SYMBOLS` 繪圖標的。
