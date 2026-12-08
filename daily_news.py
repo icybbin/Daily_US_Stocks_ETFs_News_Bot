@@ -8,31 +8,40 @@ import smtplib
 from email.mime.text import MIMEText
 from email.header import Header
 
+# ==========================================
+# 【語言開關】可自由切換以下三種模式：
+# "EN"        -> 純英文簡報 (目前預設)
+# "ZH"        -> 純繁體中文簡報
+# "BILINGUAL" -> 中英雙語對照簡報
+# ==========================================
+LANGUAGE = "EN"
+
 # 1. 從 GitHub 安全保險箱讀取密鑰（維持原樣）
 OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY")
 SENDER_EMAIL = os.environ.get("SENDER_EMAIL")
 APP_PASSWORD = os.environ.get("APP_PASSWORD")
 RECEIVER_EMAIL = os.environ.get("RECEIVER_EMAIL")
 
-print("開始執行美股與 ETF 簡報任務...", flush=True)
+print(f"開始執行美股與 ETF 簡報任務 (語言模式: {LANGUAGE})...", flush=True)
+
 
 # ==========================================
 # 【新增】2. 抓取美股與 ETF 行情及趨勢（可自由修改代號）
 # ==========================================
 WATCHLIST = {
-    "SPY": "標普500 ETF",
-    "QQQ": "納指100 ETF",
-    "VOO": "Vanguard 標普500",
-    "NVDA": "輝達 (NVIDIA)",
-    "AAPL": "蘋果 (Apple)",
-    "MSFT": "微軟 (Microsoft)",
-    "TSLA": "特斯拉 (Tesla)",
+    "SPY": ("S&P 500 ETF", "標普500 ETF"),
+    "QQQ": ("Nasdaq 100 ETF", "納指100 ETF"),
+    "VOO": ("Vanguard S&P 500", "Vanguard 標普500"),
+    "NVDA": ("NVIDIA", "輝達"),
+    "AAPL": ("Apple", "蘋果"),
+    "MSFT": ("Microsoft", "微軟"),
+    "TSLA": ("Tesla", "特斯拉"),
 }
 
 stock_lines = []
 table_rows = ""
 
-for symbol, name in WATCHLIST.items():
+for symbol, (en_name, zh_name) in WATCHLIST.items():
     try:
         hist = yf.Ticker(symbol).history(period="1mo")
         if len(hist) < 2:
@@ -44,13 +53,27 @@ for symbol, name in WATCHLIST.items():
         ma20 = hist["Close"].tail(20).mean()
 
         if close > ma5 > ma20:
-            trend = "強勢多頭 (站穩5/20日線)"
+            trend_en = "Strong Bullish (Above MA5 & MA20)"
+            trend_zh = "強勢多頭 (站穩5/20日線)"
         elif close < ma5 < ma20:
-            trend = "弱勢空頭 (跌破5/20日線)"
+            trend_en = "Strong Bearish (Below MA5 & MA20)"
+            trend_zh = "弱勢空頭 (跌破5/20日線)"
         elif close > ma20:
-            trend = "震盪偏多 (20日線之上)"
+            trend_en = "Consolidating Bullish (Above MA20)"
+            trend_zh = "震盪偏多 (20日線之上)"
         else:
-            trend = "震盪偏弱 (20日線之下)"
+            trend_en = "Consolidating Bearish (Below MA20)"
+            trend_zh = "震盪偏弱 (20日線之下)"
+
+ if LANGUAGE == "EN":
+            display_name = en_name
+            trend = trend_en
+        elif LANGUAGE == "ZH":
+            display_name = zh_name
+            trend = trend_zh
+        else:
+            display_name = f"{en_name} / {zh_name}"
+            trend = f"{trend_en}<br><span style='color:#666;font-size:12px;'>{trend_zh}</span>"       
 
         # 美股習慣：綠漲紅跌
         color = "#188038" if pct > 0 else ("#d93025" if pct < 0 else "#555")
@@ -69,14 +92,24 @@ for symbol, name in WATCHLIST.items():
         print(f"抓取 {symbol} 失敗: {e}", flush=True)
 
 stock_text = "\n".join(stock_lines)
+if LANGUAGE == "EN":
+    tbl_title = "📊 US Stocks & ETFs Market Watch & Moving Average Trends"
+    col_ticker, col_price, col_chg, col_trend = "Ticker", "Close", "Change", "Trend Status"
+elif LANGUAGE == "ZH":
+    tbl_title = "📊 美股與 ETF 最新行情與均線趨勢"
+    col_ticker, col_price, col_chg, col_trend = "標的", "收盤價", "日漲跌", "趨勢狀態"
+else:
+    tbl_title = "📊 US Stocks & ETFs Market Watch / 美股與 ETF 行情趨勢"
+    col_ticker, col_price, col_chg, col_trend = "Ticker / 標的", "Close / 收盤價", "Change / 日漲跌", "Trend / 趨勢狀態"
+
 stock_table_html = f"""
-<h3>📊 美股與 ETF 最新行情與均線趨勢</h3>
+<h3>{tbl_title}</h3>
 <table style="width:100%; border-collapse:collapse; margin-bottom:20px; font-size:14px;">
     <tr style="background:#f5f5f5; text-align:left;">
-        <th style="padding:8px; border-bottom:2px solid #ddd;">標的</th>
-        <th style="padding:8px; border-bottom:2px solid #ddd; text-align:right;">收盤價</th>
-        <th style="padding:8px; border-bottom:2px solid #ddd; text-align:right;">日漲跌</th>
-        <th style="padding:8px; border-bottom:2px solid #ddd;">趨勢狀態</th>
+        <th style="padding:8px; border-bottom:2px solid #ddd;">{col_ticker}</th>
+        <th style="padding:8px; border-bottom:2px solid #ddd; text-align:right;">{col_price}</th>
+        <th style="padding:8px; border-bottom:2px solid #ddd; text-align:right;">{col_chg}</th>
+        <th style="padding:8px; border-bottom:2px solid #ddd;">{col_trend}</th>
     </tr>
     {table_rows}
 </table>
@@ -85,8 +118,6 @@ stock_table_html = f"""
 print(f"步驟 1 完成：成功抓取 {len(stock_lines)} 檔美股與 ETF 行情！", flush=True)
 
 # 3. 抓取美股財經新聞（換成美股與 ETF 相關新聞源）
-context = ssl._create_unverified_context()
-headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'}
 
 news_list = []
 for sym in ["SPY", "QQQ", "NVDA", "AAPL", "TSLA"]:
@@ -103,7 +134,7 @@ for sym in ["SPY", "QQQ", "NVDA", "AAPL", "TSLA"]:
 
 raw_news_text = "\n".join(dict.fromkeys(news_list))
 print(f"步驟 2 完成：成功抓取到 {len(news_list)} 條美股新聞！正在呼叫 AI...", flush=True)
-print(f"步驟 2 完成：成功抓取到 {len(news_list)} 條美股新聞！正在呼叫 AI...", flush=True)
+
 
 # 4. 呼叫 OpenRouter 免費 AI 模型分析美股與 ETF
 client = OpenAI(
@@ -112,23 +143,38 @@ client = OpenAI(
     timeout=40.0,
 )
 
-prompt = f"""
-你是一位專業的美股財經分析師。請結合以下【自選美股與 ETF 行情趨勢】及【最新美股財經快訊】，撰寫簡報。
-請用繁體中文輸出，並直接排成簡潔美觀的 HTML 格式（使用 <h3>、<ul>、<li> 標籤，不要輸出 ```html 標記），包含：
-1. 【大盤與自選 ETF 趨勢簡評】（2~3 點總結目前美股與自選標的強弱走勢）
-2. 【3 到 5 條核心美股情報】（每條包含：核心事件、相關美股/ETF代號、利好/利空判斷與簡評）
+if LANGUAGE == "EN":
+    lang_instruction = "Write the entire report in clear, professional English."
+    sys_role = "You are a senior US equity and ETF financial editor. Output clean HTML only."
+    email_subject = "Daily US Stocks & ETFs AI Market Briefing"
+elif LANGUAGE == "ZH":
+    lang_instruction = "請全部使用專業、流暢的繁體中文撰寫簡報。"
+    sys_role = "你是一位專注美國股市與 ETF 的資深財經編輯，只輸出乾淨的 HTML 內容。"
+    email_subject = "每日美股與 ETF 趨勢 AI 篩選簡報"
+else:
+    lang_instruction = "Write in English & Traditional Chinese BILINGUAL format: for every heading and bullet point, write the English version first, immediately followed by the Traditional Chinese translation."
+    sys_role = "You are a bilingual (English & Traditional Chinese) US equity financial editor. Output clean HTML only."
+    email_subject = "Daily US Stocks & ETFs AI Briefing | 每日美股與 ETF 雙語簡報"
 
-【自選美股與 ETF 行情趨勢】：
+
+prompt = f"""
+You are a professional US equity and ETF analyst. Based on the [Watchlist Market Data] and [Latest US Financial News] below, create a concise daily briefing.
+{lang_instruction}
+Format directly as clean HTML using <h3>, <ul>, <li> tags (do NOT wrap in ```html code blocks), containing two sections:
+1. [Market & Watchlist Trend Summary] (2-3 concise takeaways on current US market momentum and watchlist performance)
+2. [Top 3 to 5 Key US Stock & ETF News] (For each item include: Core Event, Related Tickers, Bullish/Bearish Impact & Brief Commentary)
+
+[Watchlist Market Data]:
 {stock_text}
 
-【最新美股財經快訊】：
+[Latest US Financial News]:
 {raw_news_text}
 """
 
 response = client.chat.completions.create(
     model="openrouter/free",
     messages=[
-        {"role": "system", "content": "你是一位專注美國股市與 ETF 的資深財經編輯，只輸出乾淨的 HTML 內容。"},
+        {"role": "system", "content": sys_role},
         {"role": "user", "content": prompt}
     ]
 )
@@ -138,7 +184,7 @@ print("步驟 3 完成：AI 分析完成！正在連線 Gmail 寄信...", flush=
 
 # 5. 透過 Gmail 自動發送 HTML 郵件（100% 維持您剛才成功的寄信寫法）
 msg = MIMEText(html_report, "html", "utf-8")
-msg["Subject"] = Header("📈 每日美股與 ETF 趨勢 AI 篩選簡報", "utf-8")
+msg["Subject"] = Header("每日美股與 ETF 趨勢 AI 篩選簡報", "utf-8")
 msg["From"] = SENDER_EMAIL
 msg["To"] = RECEIVER_EMAIL
 
