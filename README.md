@@ -7,9 +7,14 @@
 <a id="english-version"></a>
 ## English Version
 
-An automated US equity & ETF market intelligence, technical chart generator, and AI financial briefing tool powered by **Python**, **yfinance**, **Matplotlib**, **OpenRouter AI**, and **GitHub Actions**.
-
+Hi! This is an automated US equity & ETF market intelligence, technical chart generator, and AI financial briefing tool powered by **Python**, **yfinance**, **Matplotlib**, **OpenRouter AI**, and **GitHub Actions**.
 Every trading day, the bot fetches real-time closing prices, calculates moving averages (MA5 & MA20), renders inline 30-day trend charts and table sparklines, summarizes top Wall Street news via LLMs, and delivers a clean, responsive HTML briefing directly to your inbox.
+
+### 💡 Motivation & Background
+
+> *"I don't come from a coding background—I built this project from scratch with the help of AI to solve a daily pain point of my own."*
+Every morning, my company sends out a daily market update email. While informative, I found it cluttered with too much irrelevant noise, lacking visual intuition, and missing the specific US tickers I actually care about. 
+I wanted a **personalized, at-a-glance morning briefing** tailored exclusively to my **US stocks and ETFs** watchlist—one that clearly visualizes price trends and growth momentum through charts, while using AI to distill complex overnight news into concise, actionable takeaways. What started as a personal tool to make my morning routine more efficient has grown into this automated bot, and I'm sharing it here in case it helps fellow investors simplify their daily market tracking too!
 
 ### ✨ Key Features
 
@@ -41,9 +46,14 @@ Every trading day, the bot fetches real-time closing prices, calculates moving a
 <a id="繁中版本"></a>
 ## 繁中版本
 
-這是一個基於 **Python**、**yfinance**、**Matplotlib**、**OpenRouter AI** 與 **GitHub Actions** 打造的自動化美股與 ETF 情報聚合與視覺化簡報工具。
-
+Hi! 這是一個基於 **Python**、**yfinance**、**Matplotlib**、**OpenRouter AI** 與 **GitHub Actions** 打造的自動化美股與 ETF 情報聚合與視覺化簡報工具。
 系統每個交易日自動抓取最新收盤行情、計算均線趨勢、繪製表格迷你走勢圖與近30日均線大圖，並透過大語言模型（LLM）精選五大核心財經新聞與多空點評，最終生成排版美觀的響應式HTML郵件發送至指定信箱。
+
+### 💡 創作初衷與背景
+
+> *「我並沒有程式開發背景，這個專案是我在 AI 的協助下從零摸索完成的，初衷只是為了解決自己每天看盤的小痛點。」*
+公司每天早上都會發送一封例行的股市資訊郵件，但內容往往涵蓋太多與我無關的雜訊，純文字的數據也不夠直觀。我一直希望能擁有一份**專屬於自己的美股與美股 ETF 晨間簡報**——只聚焦在我真正關注的標的上，透過走勢圖表一眼看清漲跌幅度與均線趨勢，並由 AI 幫我把繁雜的隔夜新聞濃縮成清晰、有重點的總結。
+這個工具最初只是為了讓我每天早上花一分鐘就能掌握美股動態，如今它已經能穩定全自動運作。如果你也想要一份乾淨、視覺化且完全客製化的美股日報，歡迎直接複製（Fork）拿去使用！
 
 ### ✨ 核心功能
 
