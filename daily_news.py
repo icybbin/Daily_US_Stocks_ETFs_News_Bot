@@ -239,11 +239,12 @@ msg["Subject"] = Header(email_subject, "utf-8")
 msg["From"] = SENDER_EMAIL
 msg["To"] = RECEIVER_EMAIL
 msg.attach(MIMEText(full_html, "html", "utf-8"))
+
 for sym, img_bytes in chart_images:
-img = MIMEImage(img_bytes)
-img.add_header("Content-ID", f"<{sym}>")
-img.add_header("Content-Disposition", "inline", filename=f"{sym}.png")
-msg.attach(img)
+    img = MIMEImage(img_bytes)
+    img.add_header("Content-ID", f"<{sym}>")
+    img.add_header("Content-Disposition", "inline", filename=f"{sym}.png")
+    msg.attach(img)
 
 mail_host = "smtp." + "gmail.com"
 with smtplib.SMTP(mail_host, 587, timeout=25) as server:
