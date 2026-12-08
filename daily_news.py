@@ -88,25 +88,21 @@ print(f"步驟 1 完成：成功抓取 {len(stock_lines)} 檔美股與 ETF 行�
 context = ssl._create_unverified_context()
 headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'}
 
-rss_urls = [
-    "https://cnbc.com",
-    "https://dowjones.io"
-]
-
 news_list = []
-for url in rss_urls:
+for sym in ["SPY", "QQQ", "NVDA", "AAPL", "TSLA"]:
     try:
-        req = urllib.request.Request(url, headers=headers)
-        with urllib.request.urlopen(req, context=context, timeout=15) as response:
-            xml_data = response.read()
-        feed = feedparser.parse(xml_data)
-        for entry in feed.entries[:8]:
-            summary = getattr(entry, "summary", "")
-            news_list.append(f"- {entry.title}: {summary}")
+        items = yf.Ticker(sym).news or []
+        for item in items[:3]:
+            content = item.get("content", item)
+            title = content.get("title", "")
+            summary = content.get("summary", "")
+            if title:
+                news_list.append(f"- [{sym}] {title}: {summary}")
     except Exception as e:
-        print(f"抓取 {url} 失敗: {e}", flush=True)
+        print(f"抓取 {sym} 新聞失敗: {e}", flush=True)
 
-raw_news_text = "\n".join(news_list)
+raw_news_text = "\n".join(dict.fromkeys(news_list))
+print(f"步驟 2 完成：成功抓取到 {len(news_list)} 條美股新聞！正在呼叫 AI...", flush=True)
 print(f"步驟 2 完成：成功抓取到 {len(news_list)} 條美股新聞！正在呼叫 AI...", flush=True)
 
 # 4. 呼叫 OpenRouter 免費 AI 模型分析美股與 ETF
@@ -136,7 +132,7 @@ response = client.chat.completions.create(
         {"role": "user", "content": prompt}
     ]
 )
-ai_report = response.choices.message.content
+ai_report = response.choices[0].message.content
 html_report = stock_table_html + ai_report
 print("步驟 3 完成：AI 分析完成！正在連線 Gmail 寄信...", flush=True)
 
