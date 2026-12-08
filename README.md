@@ -89,7 +89,7 @@ Hi! 這是一個基於 **Python**、**yfinance**、**Matplotlib**、**OpenRouter
    * `RECEIVER_EMAIL`：接收每日美股簡報的目標信箱。
 3. *（可自行修改）* 可直接在 `daily_news.py` 頂部自訂 `LANGUAGE` 語言模式、`WATCHLIST` 觀察清單或 `CHART_SYMBOLS` 繪圖標的。
 
-### 視覺效果
+### 📈 視覺效果
 <img width="836" height="912" alt="image" src="https://github.com/user-attachments/assets/4593e112-f84c-4ff1-b331-8e1c4b3843fc" />
 
 <img width="863" height="1123" alt="image" src="https://github.com/user-attachments/assets/291159c9-89e6-4b0a-a900-c7e0c8fbb392" />
