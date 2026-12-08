@@ -1,6 +1,6 @@
 # 📈 Daily US Stocks & ETFs AI Market Briefing Bot
 
-> **[English](#english-version) | [繁體中文](#繁體中文版本)**
+> **[English](#english-version) | [繁中](#繁中版本)**
 
 ---
 
@@ -38,7 +38,7 @@ Every trading day, the bot fetches real-time closing prices, calculates moving a
 
 ---
 
-<a id="繁體中文版本"></a>
+<a id="繁中版本"></a>
 ## 繁中版本
 
 這是一個基於 **Python**、**yfinance**、**Matplotlib**、**OpenRouter AI** 與 **GitHub Actions** 打造的自動化美股與 ETF 情報聚合與視覺化簡報工具。
