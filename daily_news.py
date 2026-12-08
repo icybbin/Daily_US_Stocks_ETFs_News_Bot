@@ -1,7 +1,4 @@
 import os
-import urllib.request
-import ssl
-import feedparser
 import yfinance as yf
 from openai import OpenAI
 import smtplib
@@ -9,25 +6,22 @@ from email.mime.text import MIMEText
 from email.header import Header
 
 # ==========================================
-# 【語言開關】可自由切換以下三種模式：
-# "EN"        -> 純英文簡報 (目前預設)
-# "ZH"        -> 純繁體中文簡報
-# "BILINGUAL" -> 中英雙語對照簡報
+# [Language Switch] Options:
+# "EN"        -> English Only (Default)
+# "ZH"        -> Traditional Chinese Only
+# "BILINGUAL" -> English & Traditional Chinese
 # ==========================================
 LANGUAGE = "EN"
 
-# 1. 從 GitHub 安全保險箱讀取密鑰（維持原樣）
+# 1. Load secrets from GitHub Actions environment variables
 OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY")
 SENDER_EMAIL = os.environ.get("SENDER_EMAIL")
 APP_PASSWORD = os.environ.get("APP_PASSWORD")
 RECEIVER_EMAIL = os.environ.get("RECEIVER_EMAIL")
 
-print(f"開始執行美股與 ETF 簡報任務 (語言模式: {LANGUAGE})...", flush=True)
+print(f"Starting US Stocks & ETFs briefing task (Language: {LANGUAGE})...", flush=True)
 
-
-# ==========================================
-# 【新增】2. 抓取美股與 ETF 行情及趨勢（可自由修改代號）
-# ==========================================
+# 2. Fetch US Stocks & ETFs market data and moving average trends
 WATCHLIST = {
     "SPY": ("S&P 500 ETF", "標普500 ETF"),
     "QQQ": ("Nasdaq 100 ETF", "納指100 ETF"),
@@ -65,7 +59,7 @@ for symbol, (en_name, zh_name) in WATCHLIST.items():
             trend_en = "Consolidating Bearish (Below MA20)"
             trend_zh = "震盪偏弱 (20日線之下)"
 
- if LANGUAGE == "EN":
+        if LANGUAGE == "EN":
             display_name = en_name
             trend = trend_en
         elif LANGUAGE == "ZH":
@@ -73,25 +67,26 @@ for symbol, (en_name, zh_name) in WATCHLIST.items():
             trend = trend_zh
         else:
             display_name = f"{en_name} / {zh_name}"
-            trend = f"{trend_en}<br><span style='color:#666;font-size:12px;'>{trend_zh}</span>"       
+            trend = f"{trend_en}<br><span style='color:#666;font-size:12px;'>{trend_zh}</span>"
 
-        # 美股習慣：綠漲紅跌
+        # US market convention: Green for up, Red for down
         color = "#188038" if pct > 0 else ("#d93025" if pct < 0 else "#555")
         sign = "+" if pct > 0 else ""
 
-        stock_lines.append(f"- {name} ({symbol}): 現價 \${close:.2f}, 日漲跌 {sign}{pct:.2f}%, 趨勢: {trend}")
+        stock_lines.append(f"- {en_name} ({symbol}): Price \${close:.2f}, Daily Change {sign}{pct:.2f}%, Trend: {trend_en}")
         table_rows += f"""
         <tr>
-            <td style="padding:8px; border-bottom:1px solid #eee;"><b>{symbol}</b> ({name})</td>
+            <td style="padding:8px; border-bottom:1px solid #eee;"><b>{symbol}</b> ({display_name})</td>
             <td style="padding:8px; border-bottom:1px solid #eee; text-align:right;">\${close:.2f}</td>
             <td style="padding:8px; border-bottom:1px solid #eee; text-align:right; color:{color};"><b>{sign}{pct:.2f}%</b></td>
             <td style="padding:8px; border-bottom:1px solid #eee;">{trend}</td>
         </tr>
         """
     except Exception as e:
-        print(f"抓取 {symbol} 失敗: {e}", flush=True)
+        print(f"Failed to fetch {symbol}: {e}", flush=True)
 
 stock_text = "\n".join(stock_lines)
+
 if LANGUAGE == "EN":
     tbl_title = "📊 US Stocks & ETFs Market Watch & Moving Average Trends"
     col_ticker, col_price, col_chg, col_trend = "Ticker", "Close", "Change", "Trend Status"
@@ -115,10 +110,9 @@ stock_table_html = f"""
 </table>
 <hr style="border:none; border-top:1px solid #eee; margin:20px 0;">
 """
-print(f"步驟 1 完成：成功抓取 {len(stock_lines)} 檔美股與 ETF 行情！", flush=True)
+print(f"Step 1 complete: Fetched {len(stock_lines)} US stocks & ETFs!", flush=True)
 
-# 3. 抓取美股財經新聞（換成美股與 ETF 相關新聞源）
-
+# 3. Fetch latest US financial news
 news_list = []
 for sym in ["SPY", "QQQ", "NVDA", "AAPL", "TSLA"]:
     try:
@@ -130,13 +124,12 @@ for sym in ["SPY", "QQQ", "NVDA", "AAPL", "TSLA"]:
             if title:
                 news_list.append(f"- [{sym}] {title}: {summary}")
     except Exception as e:
-        print(f"抓取 {sym} 新聞失敗: {e}", flush=True)
+        print(f"Failed to fetch news for {sym}: {e}", flush=True)
 
 raw_news_text = "\n".join(dict.fromkeys(news_list))
-print(f"步驟 2 完成：成功抓取到 {len(news_list)} 條美股新聞！正在呼叫 AI...", flush=True)
+print(f"Step 2 complete: Fetched {len(news_list)} US news articles! Calling AI...", flush=True)
 
-
-# 4. 呼叫 OpenRouter 免費 AI 模型分析美股與 ETF
+# 4. Call OpenRouter free AI model to analyze US stocks & ETFs
 client = OpenAI(
     base_url="https://openrouter.ai/api/v1",
     api_key=OPENROUTER_API_KEY,
@@ -146,16 +139,15 @@ client = OpenAI(
 if LANGUAGE == "EN":
     lang_instruction = "Write the entire report in clear, professional English."
     sys_role = "You are a senior US equity and ETF financial editor. Output clean HTML only."
-    email_subject = "Daily US Stocks & ETFs AI Market Briefing"
+    email_subject = "📈 Daily US Stocks & ETFs AI Market Briefing"
 elif LANGUAGE == "ZH":
-    lang_instruction = "請全部使用專業、流暢的繁體中文撰寫簡報。"
-    sys_role = "你是一位專注美國股市與 ETF 的資深財經編輯，只輸出乾淨的 HTML 內容。"
-    email_subject = "每日美股與 ETF 趨勢 AI 篩選簡報"
+    lang_instruction = "Write the entire report in clear, professional Traditional Chinese."
+    sys_role = "You are a senior US equity and ETF financial editor writing in Traditional Chinese. Output clean HTML only."
+    email_subject = "📈 每日美股與 ETF 趨勢 AI 篩選簡報"
 else:
     lang_instruction = "Write in English & Traditional Chinese BILINGUAL format: for every heading and bullet point, write the English version first, immediately followed by the Traditional Chinese translation."
     sys_role = "You are a bilingual (English & Traditional Chinese) US equity financial editor. Output clean HTML only."
-    email_subject = "Daily US Stocks & ETFs AI Briefing | 每日美股與 ETF 雙語簡報"
-
+    email_subject = "📈 Daily US Stocks & ETFs AI Briefing | 每日美股與 ETF 雙語簡報"
 
 prompt = f"""
 You are a professional US equity and ETF analyst. Based on the [Watchlist Market Data] and [Latest US Financial News] below, create a concise daily briefing.
@@ -180,11 +172,11 @@ response = client.chat.completions.create(
 )
 ai_report = response.choices[0].message.content
 html_report = stock_table_html + ai_report
-print("步驟 3 完成：AI 分析完成！正在連線 Gmail 寄信...", flush=True)
+print("Step 3 complete: AI analysis finished! Connecting to Gmail SMTP...", flush=True)
 
-# 5. 透過 Gmail 自動發送 HTML 郵件（100% 維持您剛才成功的寄信寫法）
+# 5. Send HTML email via Gmail SMTP
 msg = MIMEText(html_report, "html", "utf-8")
-msg["Subject"] = Header("每日美股與 ETF 趨勢 AI 篩選簡報", "utf-8")
+msg["Subject"] = Header(email_subject, "utf-8")
 msg["From"] = SENDER_EMAIL
 msg["To"] = RECEIVER_EMAIL
 
@@ -196,5 +188,4 @@ with smtplib.SMTP(mail_host, 587, timeout=25) as server:
     server.login(SENDER_EMAIL, APP_PASSWORD)
     server.sendmail(SENDER_EMAIL, [RECEIVER_EMAIL], msg.as_string())
 
-print("步驟 4 完成：今日美股簡報雲端發送成功！", flush=True)
-
+print("Step 4 complete: Daily US market briefing sent successfully!", flush=True)
