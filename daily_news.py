@@ -30,13 +30,14 @@ WATCHLIST = {
     "SPY": ("S&P 500 ETF", "標普500 ETF"),
     "QQQ": ("Nasdaq 100 ETF", "納指100 ETF"),
     "VOO": ("Vanguard S&P 500", "Vanguard 標普500"),
+    "VTI": ("Vanguard Total Stock Market", "Vanguard 全美股市"),
     "NVDA": ("NVIDIA", "輝達"),
     "AAPL": ("Apple", "蘋果"),
     "MSFT": ("Microsoft", "微軟"),
     "TSLA": ("Tesla", "特斯拉"),
 }
-# Tickers to generate 30-day trend charts for
-CHART_SYMBOLS = ["SPY", "QQQ"]
+CHART_SYMBOLS = ["SPY", "QQQ", "VOO", "VTI"]
+
 
 stock_lines = []
 table_rows = ""
@@ -77,19 +78,38 @@ for symbol, (en_name, zh_name) in WATCHLIST.items():
             trend = f"{trend_en}<br><span style='color:#666;font-size:12px;'>{trend_zh}</span>"
 
         # US market convention: Green for up, Red for down
+               # US market convention: Green for up, Red for down
         color = "#188038" if pct > 0 else ("#d93025" if pct < 0 else "#555")
         sign = "+" if pct > 0 else ""
+
+        # Sparkline 
+        spark_data = hist["Close"].tail(30)
+        fig_sp, ax_sp = plt.subplots(figsize=(1.8, 0.55), dpi=100)
+        ax_sp.plot(range(len(spark_data)), spark_data, color=color, linewidth=1.8)
+        ax_sp.fill_between(range(len(spark_data)), spark_data, spark_data.min(), color=color, alpha=0.12)
+        ax_sp.axis("off")
+        plt.subplots_adjust(left=0, right=1, top=1, bottom=0)
+        buf_sp = io.BytesIO()
+        plt.savefig(buf_sp, format="png", transparent=True)
+        plt.close(fig_sp)
+        buf_sp.seek(0)
+        spark_cid = f"spark_{symbol}"
+        chart_images.append((spark_cid, buf_sp.read()))
+        # -------------------------------------------------------
 
         stock_lines.append(f"- {en_name} ({symbol}): Price ${close:.2f}, Daily Change {sign}{pct:.2f}%, Trend: {trend_en}")
         table_rows += f"""
         <tr>
             <td style="padding:8px; border-bottom:1px solid #eee;"><b>{symbol}</b><br>{display_name}</td>
+            <td style="padding:8px; border-bottom:1px solid #eee; text-align:center;">
+                <img src="cid:{spark_cid}" style="width:90px; height:28px; display:block; margin:0 auto;">
+            </td>
             <td style="padding:8px; border-bottom:1px solid #eee; text-align:right;"><b>${close:.2f}</b></td>
             <td style="padding:8px; border-bottom:1px solid #eee; text-align:right; color:{color};"><b>{sign}{pct:.2f}%</b></td>
             <td style="padding:8px; border-bottom:1px solid #eee;">{trend}</td>
         </tr>
         """
-
+        
         # Generate 30-day trend chart if in CHART_SYMBOLS
         if symbol in CHART_SYMBOLS:
             plot_data = hist.tail(30).copy()
@@ -123,31 +143,35 @@ stock_text = "\n".join(stock_lines)
 if LANGUAGE == "EN":
     tbl_title = "US Stocks & ETFs Market Watch & Trends"
     chart_title = "30-Day Price & Moving Average Charts"
-    col_ticker, col_price, col_chg, col_trend = "Ticker", "Close", "Change", "Trend Status"
+    col_ticker, col_chart, col_price, col_chg, col_trend = "Ticker", "30D Trend", "Close", "Change", "Trend Status"
 elif LANGUAGE == "ZH":
     tbl_title = "美股與 ETF 最新行情與均線趨勢"
     chart_title = "重點 ETF 近 30 日走勢圖"
-    col_ticker, col_price, col_chg, col_trend = "標的", "收盤價", "日漲跌", "趨勢狀態"
+    col_ticker, col_chart, col_price, col_chg, col_trend = "標的", "30日走勢", "收盤價", "日漲跌", "趨勢狀態"
 else:
     tbl_title = "US Stocks & ETFs Market Watch | 美股與 ETF 行情趨勢"
     chart_title = "30-Day Price Trend Charts | 近 30 日走勢圖"
-    col_ticker, col_price, col_chg, col_trend = "Ticker / 標的", "Close / 收盤價", "Change / 日漲跌", "Trend / 趨勢狀態"
+    col_ticker, col_chart, col_price, col_chg, col_trend = "Ticker / 標的", "30D / 走勢", "Close / 收盤價", "Change / 日漲跌", "Trend / 趨勢狀態"
+
 
 charts_html = ""
 for sym, _ in chart_images:
-    charts_html += f'<div style="margin:10px 0; text-align:center;"><img src="cid:{sym}" style="max-width:100%; border:1px solid #eee; border-radius:6px;"></div>'
+    if not sym.startswith("spark_"):
+        charts_html += f'<div style="margin:10px 0; text-align:center;"><img src="cid:{sym}" style="max-width:100%; border:1px solid #eee; border-radius:6px;"></div>'
 
 stock_section_html = f"""
 <h3>{tbl_title}</h3>
 <table style="width:100%; border-collapse:collapse; margin-bottom:20px; font-size:14px;">
     <tr style="background:#f5f5f5; text-align:left;">
         <th style="padding:8px; border-bottom:2px solid #ddd;">{col_ticker}</th>
+        <th style="padding:8px; border-bottom:2px solid #ddd; text-align:center;">{col_chart}</th>
         <th style="padding:8px; border-bottom:2px solid #ddd; text-align:right;">{col_price}</th>
         <th style="padding:8px; border-bottom:2px solid #ddd; text-align:right;">{col_chg}</th>
         <th style="padding:8px; border-bottom:2px solid #ddd;">{col_trend}</th>
     </tr>
     {table_rows}
 </table>
+
 <h3>{chart_title}</h3>
 {charts_html}
 <hr style="border:none; border-top:1px solid #eee; margin:20px 0;">
@@ -202,7 +226,11 @@ CRITICAL FORMATTING RULES:
 2. DO NOT use <ul> or <li> bullet lists anywhere in your response (no black bullet dots before English or Chinese text).
 3. Strictly follow the exact <div> card layout and inline CSS styles shown in the template below.
 4. Ensure generous spacing between each news item.
-
+5. For the sentiment badge <span>, set style to:
+   - Bullish (偏多): background-color:#e6f4ea; color:#137333;
+   - Bearish (偏空): background-color:#fce8e6; color:#c5221f;
+   - Neutral / Mixed (中性): background-color:#e8eaed; color:#3c4043;
+   
 <h3 style="color: #111; border-bottom: 2px solid #1a73e8; padding-bottom: 6px; margin-top: 24px; margin-bottom: 16px;">
     1. Market & Watchlist Trend Summary | 市場與觀察清單趨勢總結
 </h3>
@@ -229,20 +257,25 @@ CRITICAL FORMATTING RULES:
         [吸引人的繁體中文新聞主標題]
     </div>
     <div style="font-size: 13px; margin-bottom: 8px;">
-        <b>🎯 Related Tickers / 相關標的：</b> <span style="color: #1a73e8; font-weight: bold;">TICKER1, TICKER2</span>
+        <b>Related Tickers / 相關標的：</b> <span style="color: #1a73e8; font-weight: bold;">TICKER1, TICKER2</span>
     </div>
     <div style="font-size: 14px; color: #222; margin-bottom: 2px;">
-        <b>📌 Core Event / 核心事件：</b> English summary of the event.
+        <b>Core Event / 核心事件：</b> English summary of the event.
     </div>
     <div style="font-size: 13px; color: #555; margin-bottom: 10px;">
         繁體中文事件摘要。
     </div>
-    <div style="font-size: 14px; color: #222; margin-bottom: 2px;">
-        <b>💡 Impact & Commentary / 多空影響與點評：</b> <b>[Bullish / Bearish / Neutral]</b> English detailed commentary.
+        <!-- 多空影響與點評 (含彩色小方框徽章) -->
+    <div style="font-size: 14px; color: #222; margin-bottom: 4px; line-height: 1.5;">
+        <b>Impact & Commentary / 多空影響與點評：</b>
+        <span style="display:inline-block; padding:1px 7px; border-radius:4px; font-size:12px; font-weight:bold; background-color:#e8eaed; color:#3c4043; margin-right:4px;">Bullish / Bearish / Neutral</span>
+        English detailed commentary.
     </div>
-    <div style="font-size: 13px; color: #555;">
-        <b>[偏多 / 偏空 / 中性]</b> 繁體中文詳細解讀與影響分析。
+    <div style="font-size: 13px; color: #555; line-height: 1.5;">
+        <span style="display:inline-block; padding:1px 7px; border-radius:4px; font-size:12px; font-weight:bold; background-color:#e8eaed; color:#3c4043; margin-right:4px;">偏多 / 偏空 / 中性</span>
+        繁體中文詳細解讀與影響分析。
     </div>
+
 </div>
 <!-- Repeat the above news card <div> block for all 5 news items (numbered 1 to 5), keeping margin-bottom: 20px between each card -->
 
