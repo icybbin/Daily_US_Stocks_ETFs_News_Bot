@@ -205,79 +205,140 @@ client = OpenAI(
 )
 
 if LANGUAGE == "EN":
-    lang_instruction = "Write the entire report in clear, professional English."
     sys_role = "You are a senior US equity and ETF financial editor. Output clean HTML only."
     email_subject = "Daily US Stocks & ETFs AI Market Briefing"
+    html_template = """
+    <h3 style="color: #111; border-bottom: 2px solid #1a73e8; padding-bottom: 6px; margin-top: 24px; margin-bottom: 16px;">
+        1. Market & Watchlist Trend Summary
+    </h3>
+    <div style="background-color: #ffffff; border: 1px solid #e0e0e0; border-radius: 6px; padding: 12px 16px; margin-bottom: 12px;">
+        <div style="font-size: 14px; color: #111;">
+            <b>[Takeaway Title]:</b> Concise English analysis sentence.
+        </div>
+    </div>
+    <!-- Repeat the above block for 3 takeaways total -->
+
+    <h3 style="color: #111; border-bottom: 2px solid #1a73e8; padding-bottom: 6px; margin-top: 28px; margin-bottom: 16px;">
+        2. Top 5 Key US Stock & ETF News
+    </h3>
+    <div style="background-color: #f8f9fa; border: 1px solid #e8eaed; border-left: 4px solid #1a73e8; border-radius: 6px; padding: 14px 16px; margin-bottom: 20px;">
+        <div style="font-size: 16px; font-weight: bold; color: #111; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed #dcdcdc;">
+            1. [Catchy English News Headline]
+        </div>
+        <div style="font-size: 13px; margin-bottom: 8px;">
+            <b>Related Tickers:</b> <span style="color: #1a73e8; font-weight: bold;">TICKER1, TICKER2</span>
+        </div>
+        <div style="font-size: 14px; color: #222; margin-bottom: 10px;">
+            <b>Core Event:</b> Concise English summary of the event.
+        </div>
+        <div style="font-size: 14px; color: #222; line-height: 1.5;">
+            <b>Impact & Commentary:</b>
+            <span style="display:inline-block; padding:1px 7px; border-radius:4px; font-size:12px; font-weight:bold; background-color:#e8eaed; color:#3c4043; margin-right:4px;">Bullish / Bearish / Neutral</span>
+            Detailed English commentary.
+        </div>
+    </div>
+    <!-- Repeat the above news card block for all 5 news items (numbered 1 to 5) -->
+    """
+
 elif LANGUAGE == "ZH":
-    lang_instruction = "Write the entire report in clear, professional Traditional Chinese."
     sys_role = "You are a senior US equity and ETF financial editor writing in Traditional Chinese. Output clean HTML only."
     email_subject = "每日美股與 ETF 趨勢 AI 篩選簡報"
+    html_template = """
+    <h3 style="color: #111; border-bottom: 2px solid #1a73e8; padding-bottom: 6px; margin-top: 24px; margin-bottom: 16px;">
+        1. 市場與觀察清單趨勢總結
+    </h3>
+    <div style="background-color: #ffffff; border: 1px solid #e0e0e0; border-radius: 6px; padding: 12px 16px; margin-bottom: 12px;">
+        <div style="font-size: 14px; color: #111;">
+            <b>[繁體中文重點標題]：</b>繁體中文簡潔分析（前面不要加任何圓點）。
+        </div>
+    </div>
+    <!-- 重複以上區塊共 3 點重點總結 -->
+
+    <h3 style="color: #111; border-bottom: 2px solid #1a73e8; padding-bottom: 6px; margin-top: 28px; margin-bottom: 16px;">
+        2. 美股與 ETF 五大重點新聞
+    </h3>
+    <div style="background-color: #f8f9fa; border: 1px solid #e8eaed; border-left: 4px solid #1a73e8; border-radius: 6px; padding: 14px 16px; margin-bottom: 20px;">
+        <div style="font-size: 16px; font-weight: bold; color: #111; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed #dcdcdc;">
+            1. [吸引人的繁體中文新聞主標題]
+        </div>
+        <div style="font-size: 13px; margin-bottom: 8px;">
+            <b>相關標的：</b> <span style="color: #1a73e8; font-weight: bold;">TICKER1, TICKER2</span>
+        </div>
+        <div style="font-size: 14px; color: #222; margin-bottom: 10px;">
+            <b>核心事件：</b> 繁體中文事件摘要。
+        </div>
+        <div style="font-size: 14px; color: #222; line-height: 1.5;">
+            <b>多空影響與點評：</b>
+            <span style="display:inline-block; padding:1px 7px; border-radius:4px; font-size:12px; font-weight:bold; background-color:#e8eaed; color:#3c4043; margin-right:4px;">偏多 / 偏空 / 中性</span>
+            繁體中文詳細解讀與影響分析。
+        </div>
+    </div>
+    <!-- 重複以上新聞卡片共 5 則新聞（編號 1 至 5） -->
+    """
+
 else:
-    lang_instruction = "Write in English & Traditional Chinese BILINGUAL format: for every heading and bullet point, write the English version first, immediately followed by the Traditional Chinese translation on the next line."
     sys_role = "You are a bilingual (English & Traditional Chinese) US equity financial editor. Output clean HTML only."
     email_subject = "Daily US Stocks & ETFs AI Briefing | 每日美股與 ETF 雙語簡報"
+    html_template = """
+    <h3 style="color: #111; border-bottom: 2px solid #1a73e8; padding-bottom: 6px; margin-top: 24px; margin-bottom: 16px;">
+        1. Market & Watchlist Trend Summary | 市場與觀察清單趨勢總結
+    </h3>
+    <div style="background-color: #ffffff; border: 1px solid #e0e0e0; border-radius: 6px; padding: 12px 16px; margin-bottom: 12px;">
+        <div style="font-size: 14px; color: #111; margin-bottom: 4px;">
+            <b>[English Takeaway Title]:</b> English concise analysis sentence.
+        </div>
+        <div style="font-size: 13px; color: #555;">
+            <b>[繁體中文重點標題]：</b>繁體中文簡潔分析（前面不要加任何圓點）。
+        </div>
+    </div>
+    <!-- Repeat the above takeaway block for 3 takeaways total -->
+
+    <h3 style="color: #111; border-bottom: 2px solid #1a73e8; padding-bottom: 6px; margin-top: 28px; margin-bottom: 16px;">
+        2. Top 5 Key US Stock & ETF News | 美股與 ETF 五大重點新聞
+    </h3>
+    <div style="background-color: #f8f9fa; border: 1px solid #e8eaed; border-left: 4px solid #1a73e8; border-radius: 6px; padding: 14px 16px; margin-bottom: 20px;">
+        <div style="font-size: 16px; font-weight: bold; color: #111; line-height: 1.4;">
+            1. [Catchy English News Headline]
+        </div>
+        <div style="font-size: 14px; font-weight: bold; color: #444; margin-top: 2px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed #dcdcdc;">
+            [吸引人的繁體中文新聞主標題]
+        </div>
+        <div style="font-size: 13px; margin-bottom: 8px;">
+            <b>Related Tickers / 相關標的：</b> <span style="color: #1a73e8; font-weight: bold;">TICKER1, TICKER2</span>
+        </div>
+        <div style="font-size: 14px; color: #222; margin-bottom: 2px;">
+            <b>Core Event / 核心事件：</b> English summary of the event.
+        </div>
+        <div style="font-size: 13px; color: #555; margin-bottom: 10px;">
+            繁體中文事件摘要。
+        </div>
+        <div style="font-size: 14px; color: #222; margin-bottom: 4px; line-height: 1.5;">
+            <b>Impact & Commentary / 多空影響與點評：</b>
+            <span style="display:inline-block; padding:1px 7px; border-radius:4px; font-size:12px; font-weight:bold; background-color:#e8eaed; color:#3c4043; margin-right:4px;">Bullish / Bearish / Neutral</span>
+            English detailed commentary.
+        </div>
+        <div style="font-size: 13px; color: #555; line-height: 1.5;">
+            <span style="display:inline-block; padding:1px 7px; border-radius:4px; font-size:12px; font-weight:bold; background-color:#e8eaed; color:#3c4043; margin-right:4px;">偏多 / 偏空 / 中性</span>
+            繁體中文詳細解讀與影響分析。
+        </div>
+    </div>
+    <!-- Repeat the above news card block for all 5 news items (numbered 1 to 5) -->
+    """
 
 prompt = f"""
 You are a professional US equity and ETF analyst. Based on the [Watchlist Market Data] and [Latest US Financial News] below, create a comprehensive daily briefing.
-{lang_instruction}
 
 CRITICAL FORMATTING RULES:
 1. Output raw, clean HTML ONLY (do NOT wrap in ```html code blocks).
-2. DO NOT use <ul> or <li> bullet lists anywhere in your response (no black bullet dots before English or Chinese text).
-3. Strictly follow the exact <div> card layout and inline CSS styles shown in the template below.
+2. DO NOT use <ul> or <li> bullet lists anywhere in your response (no black bullet dots).
+3. Strictly follow the exact <div> card layout and inline CSS styles shown in the template below, writing ONLY in the language(s) shown in the template.
 4. Ensure generous spacing between each news item.
 5. For the sentiment badge <span>, set style to:
-   - Bullish (偏多): background-color:#e6f4ea; color:#137333;
-   - Bearish (偏空): background-color:#fce8e6; color:#c5221f;
-   - Neutral / Mixed (中性): background-color:#e8eaed; color:#3c4043;
-   
-<h3 style="color: #111; border-bottom: 2px solid #1a73e8; padding-bottom: 6px; margin-top: 24px; margin-bottom: 16px;">
-    1. Market & Watchlist Trend Summary | 市場與觀察清單趨勢總結
-</h3>
+   - Bullish / 偏多: background-color:#e6f4ea; color:#137333;
+   - Bearish / 偏空: background-color:#fce8e6; color:#c5221f;
+   - Neutral / Mixed / 中性: background-color:#e8eaed; color:#3c4043;
 
-<div style="background-color: #ffffff; border: 1px solid #e0e0e0; border-radius: 6px; padding: 12px 16px; margin-bottom: 12px;">
-    <div style="font-size: 14px; color: #111; margin-bottom: 4px;">
-        <b>[English Takeaway Title]:</b> English concise analysis sentence.
-    </div>
-    <div style="font-size: 13px; color: #555;">
-        <b>[繁體中文重點標題]：</b>繁體中文簡潔分析（注意：前面不要加任何圓點或符號）。
-    </div>
-</div>
-<!-- Repeat the above takeaway <div> block for 3 takeaways total -->
-
-<h3 style="color: #111; border-bottom: 2px solid #1a73e8; padding-bottom: 6px; margin-top: 28px; margin-bottom: 16px;">
-    2. Top 5 Key US Stock & ETF News | 美股與 ETF 五大重點新聞
-</h3>
-
-<div style="background-color: #f8f9fa; border: 1px solid #e8eaed; border-left: 4px solid #1a73e8; border-radius: 6px; padding: 14px 16px; margin-bottom: 20px;">
-    <div style="font-size: 16px; font-weight: bold; color: #111; line-height: 1.4;">
-        1. [Catchy English News Headline]
-    </div>
-    <div style="font-size: 14px; font-weight: bold; color: #444; margin-top: 2px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed #dcdcdc;">
-        [吸引人的繁體中文新聞主標題]
-    </div>
-    <div style="font-size: 13px; margin-bottom: 8px;">
-        <b>Related Tickers / 相關標的：</b> <span style="color: #1a73e8; font-weight: bold;">TICKER1, TICKER2</span>
-    </div>
-    <div style="font-size: 14px; color: #222; margin-bottom: 2px;">
-        <b>Core Event / 核心事件：</b> English summary of the event.
-    </div>
-    <div style="font-size: 13px; color: #555; margin-bottom: 10px;">
-        繁體中文事件摘要。
-    </div>
-        <!-- 多空影響與點評 (含彩色小方框徽章) -->
-    <div style="font-size: 14px; color: #222; margin-bottom: 4px; line-height: 1.5;">
-        <b>Impact & Commentary / 多空影響與點評：</b>
-        <span style="display:inline-block; padding:1px 7px; border-radius:4px; font-size:12px; font-weight:bold; background-color:#e8eaed; color:#3c4043; margin-right:4px;">Bullish / Bearish / Neutral</span>
-        English detailed commentary.
-    </div>
-    <div style="font-size: 13px; color: #555; line-height: 1.5;">
-        <span style="display:inline-block; padding:1px 7px; border-radius:4px; font-size:12px; font-weight:bold; background-color:#e8eaed; color:#3c4043; margin-right:4px;">偏多 / 偏空 / 中性</span>
-        繁體中文詳細解讀與影響分析。
-    </div>
-
-</div>
-<!-- Repeat the above news card <div> block for all 5 news items (numbered 1 to 5), keeping margin-bottom: 20px between each card -->
+{html_template}
 
 [Watchlist Market Data]:
 {stock_text}
@@ -285,6 +346,7 @@ CRITICAL FORMATTING RULES:
 [Latest US Financial News]:
 {raw_news_text}
 """
+
 
 ai_report = ""
 try:
