@@ -14,11 +14,11 @@ Every trading day, the bot fetches real-time closing prices, calculates moving a
 
 > *"Built with AI assistance to turn a cluttered daily routine into a clean, personalized morning market briefing!"*
 
-The inspiration behind this tool came from a routine market email titled **"Today's Update"** that arrives in my work inbox every morning. While helpful, it often includes too much information I'm not particularly interested in, and the plain-text numbers lack visual intuition and clarity. 
+> The inspiration behind this tool came from a routine market email titled **"Today's Update"** that arrives in my work inbox every morning. While helpful, it often includes too much information I'm not particularly interested in, and the plain-text numbers lack visual intuition and clarity. 
 
-Because of this, I wanted a **personalized morning briefing dedicated exclusively to US stocks and US ETFs**—focusing solely on the tickers I truly care about, using trend charts to visualize price changes and moving average momentum at a glance, and leveraging AI to distill overwhelming overnight news into clear, structured takeaways.
+> Because of this, I wanted a **personalized morning briefing dedicated exclusively to US stocks and US ETFs**—focusing solely on the tickers I truly care about, using trend charts to visualize price changes and moving average momentum at a glance, and leveraging AI to distill overwhelming overnight news into clear, structured takeaways.
 
-What started as a personal tool to help me grasp US market movements thoroughly in just one or two minutes each morning now runs smoothly on full autopilot. If you are also looking for a clean, visual, and fully customizable daily US market briefing, feel free to fork and use it. Thank you!
+> What started as a personal tool to help me grasp US market movements thoroughly in just one or two minutes each morning now runs smoothly on full autopilot. If you are also looking for a clean, visual, and fully customizable daily US market briefing, feel free to fork and use it. Thank you!
 
 
 ### ✨ Key Features
@@ -58,11 +58,9 @@ Hi! 這是一個基於 **Python**、**yfinance**、**Matplotlib**、**OpenRouter
 
 > *「結合 AI 協作打造而成的自動化工具，初衷是為了解決自己每天看盤的小痛點！」*
 
-開發的靈感和動力來自於我的公司郵箱每天早上都會收到一封例行的股市資訊郵件「Today's Update」，但內容往往涵蓋太多我並不太感興趣的信息，并且純文字的數據也不夠直觀和清晰。所以我一直希望能擁有一份**專屬於自己的美股與美股ETF晨間簡報** ——— 只聚焦在我真正關注的標的上，同時透過走勢圖表一眼就能看清漲跌幅度
+> 開發的靈感和動力來自於我的公司郵箱每天早上都會收到一封例行的股市資訊郵件「Today's Update」，但內容往往涵蓋太多我並不太感興趣的信息，并且純文字的數據也不夠直觀和清晰。所以我一直希望能擁有一份**專屬於自己的美股與美股ETF晨間簡報** ——— 只聚焦在我真正關注的標的上，同時透過走勢圖表一眼就能看清漲跌幅度與均線趨勢，再由AI幫我把紛繁雜亂的隔夜新聞濃縮成清晰、有重點的總結。
 
-與均線趨勢，再由AI幫我把紛繁雜亂的隔夜新聞濃縮成清晰、有重點的總結。
-
-這個工具的開發初衷只是為了讓我每天早上花一兩分鐘的時間就能充分詳實的掌握美股動態，如今它已經能穩定全自動運作了。如果您亦都需要一份乾淨、視覺化且完全客製化的美股日報，歡迎直接複製使用！謝謝~
+> 這個工具的開發初衷只是為了讓我每天早上花一兩分鐘的時間就能充分詳實的掌握美股動態，如今它已經能穩定全自動運作了。如果您亦都需要一份乾淨、視覺化且完全客製化的美股日報，歡迎直接複製使用！謝謝~
 
 ### ✨ 核心功能
 
