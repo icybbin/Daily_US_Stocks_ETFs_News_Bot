@@ -62,10 +62,10 @@ Every trading day, the bot fetches real-time closing prices, calculates moving a
 
 ### ⚙️ 部署與環境變數設定
 
-1. **Fork 或複製**本專案至你的 GitHub 帳號。
+1. **Fork 或複製**本專案至GitHub帳號。
 2. 前往專案的 **Settings -> Secrets and variables -> Actions**，新增以下四個Repository Secrets：
    * `OPENROUTER_API_KEY`：從 [OpenRouter](https://openrouter.ai)申請的API KEY。
    * `SENDER_EMAIL`：負責寄信的Gmail 信箱帳號。
    * `APP_PASSWORD`：Google帳號生成的16位元[應用程式密碼]。
    * `RECEIVER_EMAIL`：接收每日美股簡報的目標信箱。
-3. *（選填）* 可直接在 `daily_news.py` 頂部自訂 `LANGUAGE` 語言模式、`WATCHLIST` 觀察清單或 `CHART_SYMBOLS` 繪圖標的。
+3. *（可自行修改）* 可直接在 `daily_news.py` 頂部自訂 `LANGUAGE` 語言模式、`WATCHLIST` 觀察清單或 `CHART_SYMBOLS` 繪圖標的。
