@@ -112,15 +112,15 @@ stock_table_html = f"""
 """
 print(f"Step 1 complete: Fetched {len(stock_lines)} US stocks & ETFs!", flush=True)
 
-# 3. Fetch latest US financial news
+# 3. Fetch latest US financial news (keep concise for fast AI response)
 news_list = []
 for sym in ["SPY", "QQQ", "NVDA", "AAPL", "TSLA"]:
     try:
         items = yf.Ticker(sym).news or []
-        for item in items[:3]:
+        for item in items[:2]:
             content = item.get("content", item)
             title = content.get("title", "")
-            summary = content.get("summary", "")
+            summary = content.get("summary", "")[:150]
             if title:
                 news_list.append(f"- [{sym}] {title}: {summary}")
     except Exception as e:
@@ -129,11 +129,12 @@ for sym in ["SPY", "QQQ", "NVDA", "AAPL", "TSLA"]:
 raw_news_text = "\n".join(dict.fromkeys(news_list))
 print(f"Step 2 complete: Fetched {len(news_list)} US news articles! Calling AI...", flush=True)
 
-# 4. Call OpenRouter free AI model to analyze US stocks & ETFs
+# 4. Call OpenRouter free AI model (with fast timeout & fallback models)
 client = OpenAI(
-    base_url="https://openrouter.ai/api/v1",
+    base_url="https://openrouter.ai",
     api_key=OPENROUTER_API_KEY,
-    timeout=40.0,
+    timeout=25.0,
+    max_retries=0,
 )
 
 if LANGUAGE == "EN":
@@ -163,14 +164,26 @@ Format directly as clean HTML using <h3>, <ul>, <li> tags (do NOT wrap in ```htm
 {raw_news_text}
 """
 
-response = client.chat.completions.create(
-    model="openrouter/free",
-    messages=[
-        {"role": "system", "content": sys_role},
-        {"role": "user", "content": prompt}
-    ]
-)
-ai_report = response.choices[0].message.content
+ai_report = ""
+for m in ["openrouter/free", "google/gemma-3-27b-it:free", "meta-llama/llama-3.3-70b-instruct:free"]:
+    try:
+        print(f"Trying model: {m}...", flush=True)
+        response = client.chat.completions.create(
+            model=m,
+            messages=[
+                {"role": "system", "content": sys_role},
+                {"role": "user", "content": prompt}
+            ]
+        )
+        ai_report = response.choices.message.content
+        if ai_report:
+            break
+    except Exception as e:
+        print(f"Model {m} failed or timed out: {e}", flush=True)
+
+if not ai_report:
+    ai_report = "<p>AI summary temporarily unavailable due to free tier rate limits. Please review the market data table above.</p>"
+
 html_report = stock_table_html + ai_report
 print("Step 3 complete: AI analysis finished! Connecting to Gmail SMTP...", flush=True)
 
