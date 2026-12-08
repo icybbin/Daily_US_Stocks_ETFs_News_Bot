@@ -315,10 +315,14 @@ print("Step 3 complete: AI analysis & charts ready! Connecting to Gmail SMTP..."
 
 
 # 5. Send HTML email via Gmail SMTP
+receivers = [email.strip() for email in RECEIVER_EMAIL.split(",") if email.strip()]
+
 msg = MIMEMultipart("related")
 msg["Subject"] = Header(email_subject, "utf-8")
 msg["From"] = SENDER_EMAIL
-msg["To"] = RECEIVER_EMAIL
+
+msg["To"] = SENDER_EMAIL
+msg["Bcc"] = ", ".join(receivers)
 msg.attach(MIMEText(full_html, "html", "utf-8"))
 
 for sym, img_bytes in chart_images:
@@ -333,6 +337,6 @@ with smtplib.SMTP(mail_host, 587, timeout=25) as server:
     server.starttls()
     server.ehlo()
     server.login(SENDER_EMAIL, APP_PASSWORD)
-    server.sendmail(SENDER_EMAIL, [RECEIVER_EMAIL], msg.as_string())
+    server.sendmail(SENDER_EMAIL, [SENDER_EMAIL] + receivers, msg.as_string())
 
 print("Step 4 complete: Daily US market briefing sent successfully!", flush=True)
