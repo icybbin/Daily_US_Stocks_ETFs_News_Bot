@@ -1,4 +1,4 @@
-# 📈 Daily US Stocks & ETFs AI Market Briefing Bot
+#  Daily US Stocks & ETFs AI Market Briefing Bot
 
 > **[English](#english-version) | [繁中](#繁中版本)**
 
@@ -10,7 +10,7 @@
 Hi! This is an automated US equity & ETF market intelligence, technical chart generator, and AI financial briefing tool powered by **Python**, **yfinance**, **Matplotlib**, **OpenRouter AI**, and **GitHub Actions**.
 Every trading day, the bot fetches real-time closing prices, calculates moving averages (MA5 & MA20), renders inline 30-day trend charts and table sparklines, summarizes top Wall Street news via LLMs, and delivers a clean, responsive HTML briefing directly to your inbox.
 
-### 💡 Motivation & Background
+###  Motivation & Background
 
 > *"Built with AI assistance to turn a cluttered daily routine into a clean, personalized morning market briefing!"*
 
@@ -20,7 +20,7 @@ Because of this, I wanted a **personalized morning briefing dedicated exclusivel
 
 What started as a personal tool to help me grasp US market movements thoroughly in just one or two minutes each morning now runs smoothly on full autopilot. If you are also looking for a clean, visual, and fully customizable daily US market briefing, feel free to fork and use it. Thank you!
 
-### ✨ Key Features
+###  Key Features
 
 * **Automated Market Watch & MA Trend Detection**: Fetches latest prices and daily changes via `yfinance` for major US ETFs (`SPY`, `QQQ`, `VOO`, `VTI`) and mega-cap tech stocks (`NVDA`, `AAPL`, `MSFT`, `TSLA`), automatically classifying momentum based on **MA5** and **MA20** crossovers.
 * **Inline Sparklines & 30-Day Trend Charts**: Dynamically generates minimalist 30-day sparkline charts for every row in the watchlist table, plus high-resolution 30-day price & moving average charts embedded directly via MIME `Content-ID` (no external image hosting needed).
@@ -28,14 +28,14 @@ What started as a personal tool to help me grasp US market movements thoroughly 
 * **Flexible Language Switch (`LANGUAGE`)**: Supports `"BILINGUAL"` (English + Traditional Chinese side-by-side), `"EN"` (English Only), and `"ZH"` (Traditional Chinese Only) via a single configuration variable.
 - **Zero-Server Cloud Automation:** Runs on GitHub Actions and is triggered on time via `workflow_dispatch` using an external scheduler (e.g., cron-job.org) to avoid GitHub native cron delays or skipped runs, then sends formatted HTML emails via Gmail SMTP.
 
-### 🛠️ Tech Stack
+###  Tech Stack
 
 * **Language**: Python 3.11+
 * **Market Data & Visualization**: `yfinance`, `matplotlib`
 * **AI Engine**: `openai` SDK connected to **OpenRouter API** (Multi-model fallback)
 * **Delivery & CI/CD**: `smtplib` (MIME Multipart HTML + Inline Images), **GitHub Actions**, **GitHub Secrets**
 
-### ⚙️ Configuration & Setup
+###  Configuration & Setup
 
 1. **Fork or Clone** this repository.
 2. Go to **Settings -> Secrets and variables -> Actions** and add the following Repository Secrets:
@@ -62,7 +62,7 @@ What started as a personal tool to help me grasp US market movements thoroughly 
 Hi! 這是一個基於 **Python**、**yfinance**、**Matplotlib**、**OpenRouter AI** 與 **GitHub Actions** 打造的自動化美股與 ETF 情報聚合與視覺化簡報工具。
 系統每個交易日自動抓取最新收盤行情、計算均線趨勢、繪製表格迷你走勢圖與近30日均線大圖，並透過大語言模型（LLM）精選五大核心財經新聞與多空點評，最終生成排版美觀的響應式HTML郵件發送至指定信箱。
 
-### 💡 創作初衷與背景
+###  創作初衷與背景
 
 > *「結合 AI 協作打造而成的自動化工具，初衷是為了解決自己每天看盤的小痛點！」*
 
@@ -72,7 +72,7 @@ Hi! 這是一個基於 **Python**、**yfinance**、**Matplotlib**、**OpenRouter
 
 這個工具的開發初衷只是為了讓我每天早上花一兩分鐘的時間就能充分詳實的掌握美股動態，如今它已經能穩定全自動運作了。如果您亦都需要一份乾淨、視覺化且完全客製化的美股日報，歡迎直接複製使用！謝謝~
 
-### ✨ 核心功能
+###  核心功能
 
 * **美股行情追蹤與均線多空判斷**：透過 `yfinance` 自動抓取美股大盤指數 ETF（`SPY`、`QQQ`、`VOO`、`VTI`）及科技龍頭股（`NVDA`、`AAPL`、`MSFT`、`TSLA`）最新數據，並結合 **5日均線（MA5）** 與 **20日均線（MA20）** 自動判定「強勢多頭」、「震盪偏多」、「震盪偏弱」與「弱勢空頭」。
 * **內嵌迷你折線圖與 30 日趨勢大圖**：使用 `Matplotlib` 在記憶體中即時繪製每檔標的的 30 日迷你走勢圖（Sparklines）以及重點 ETF 的近 30 日均線圖表，並透過 MIME `Content-ID` 技術直接內嵌於郵件正文，無需依賴外部圖床。
@@ -80,7 +80,7 @@ Hi! 這是一個基於 **Python**、**yfinance**、**Matplotlib**、**OpenRouter
 * **可切換語言模式（`LANGUAGE`）**：支援 `"BILINGUAL"`（英繁雙語對照）、`"EN"`（純英文）與 `"ZH"`（純繁中）三種輸出模式。
 - **零伺服器全自動排程：** 利用 GitHub Actions 搭配外部免費排程服務（如 cron-job.org）定時透過 `workflow_dispatch` API 準時觸發執行，避免 GitHub 原生 cron 排程延遲或漏跑，並透過 Gmail SMTP 穩定寄送 HTML 簡報。
 
-### 🛠️ 技術棧
+###  技術棧
 
 * **程式語言**：Python 3.11+
 * **金融數據與繪圖**：`yfinance`、`matplotlib`
@@ -108,7 +108,7 @@ Hi! 這是一個基於 **Python**、**yfinance**、**Matplotlib**、**OpenRouter
      - **Request body：** `{"ref":"main"}`
     
      
-### 🎨 視覺效果
+###  視覺效果
 <img width="836" height="912" alt="image" src="https://github.com/user-attachments/assets/4593e112-f84c-4ff1-b331-8e1c4b3843fc" />
 
 <img width="863" height="1123" alt="image" src="https://github.com/user-attachments/assets/291159c9-89e6-4b0a-a900-c7e0c8fbb392" />
