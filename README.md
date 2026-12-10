@@ -87,7 +87,7 @@ Hi! 這是一個基於 **Python**、**yfinance**、**Matplotlib**、**OpenRouter
 * **AI 分析介面**：`openai` SDK 串接 **OpenRouter API**（支援多模型自動備援）
 * **郵件與自動化部署**：`smtplib`、**GitHub Actions**、**GitHub Secrets**
 
-### ⚙️ 部署與環境變數設定
+###  部署與環境變數設定
 
 1. **Fork 或複製**本專案至GitHub帳號。
 2. 前往專案的 **Settings -> Secrets and variables -> Actions**，新增以下四個Repository Secrets：
