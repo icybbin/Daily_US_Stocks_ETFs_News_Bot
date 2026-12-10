@@ -26,7 +26,7 @@ What started as a personal tool to help me grasp US market movements thoroughly 
 * **Inline Sparklines & 30-Day Trend Charts**: Dynamically generates minimalist 30-day sparkline charts for every row in the watchlist table, plus high-resolution 30-day price & moving average charts embedded directly via MIME `Content-ID` (no external image hosting needed).
 * **Multi-Model AI News Curation & Sentiment Analysis**: Aggregates top financial headlines, deduplicates stories, and uses **OpenRouter API** with automatic free-model fallback (`Llama 3.3 70B`, `Qwen 3`, `Mistral`, etc.) to extract the Top 5 market-moving events with **Bullish / Bearish / Neutral** sentiment badges.
 * **Flexible Language Switch (`LANGUAGE`)**: Supports `"BILINGUAL"` (English + Traditional Chinese side-by-side), `"EN"` (English Only), and `"ZH"` (Traditional Chinese Only) via a single configuration variable.
-* **Zero-Server Cloud Automation**: Runs automatically on **GitHub Actions** cron schedules and sends formatted HTML emails via Gmail SMTP.
+- **Zero-Server Cloud Automation:** Runs on GitHub Actions and is triggered on time via `workflow_dispatch` using an external scheduler (e.g., cron-job.org) to avoid GitHub native cron delays or skipped runs, then sends formatted HTML emails via Gmail SMTP.
 
 ### 🛠️ Tech Stack
 
@@ -44,7 +44,16 @@ What started as a personal tool to help me grasp US market movements thoroughly 
    * `APP_PASSWORD`: Your 16-character [Google App Password](https://google.com).
    * `RECEIVER_EMAIL`: Destination email address for receiving the daily report.
 3. *(Optional)* Customize `LANGUAGE`, `WATCHLIST`, or `CHART_SYMBOLS` at the top of `daily_news.py`.
-
+4. **Set up Reliable Daily Scheduling (External Cron via `workflow_dispatch`):**
+   - Since GitHub Actions' built-in `schedule` (cron) can be delayed or dropped under high load, this workflow uses `workflow_dispatch` for exact timing.
+   - Generate a **Fine-grained Personal Access Token** in GitHub (`Settings -> Developer settings -> Personal access tokens -> Fine-grained tokens`) with **Actions: Read and write** permission for this repository.
+   - Create a free daily job on **cron-job.org** (e.g., `08:30` `Asia/Hong_Kong`) with the following HTTP request settings:
+     - **Method:** `POST`
+     - **URL:** `https://api.github.com/repos/<YOUR_USERNAME>/<YOUR_REPO>/actions/workflows/daily.yml/dispatches`
+     - **Headers:**
+       - `Authorization`: `Bearer <YOUR_GITHUB_PAT>`
+       - `Accept`: `application/vnd.github+json`
+     - **Body:** `{"ref":"main"}`
 ---
 
 <a id="繁中版本"></a>
@@ -69,7 +78,7 @@ Hi! 這是一個基於 **Python**、**yfinance**、**Matplotlib**、**OpenRouter
 * **內嵌迷你折線圖與 30 日趨勢大圖**：使用 `Matplotlib` 在記憶體中即時繪製每檔標的的 30 日迷你走勢圖（Sparklines）以及重點 ETF 的近 30 日均線圖表，並透過 MIME `Content-ID` 技術直接內嵌於郵件正文，無需依賴外部圖床。
 * **多模型備援 AI 新聞去噪與多空點評**：自動彙整最新美股新聞並過濾重複資訊，接入 **OpenRouter API** 並內建多組免費模型自動輪詢機制（`Llama 3.3 70B`、`Qwen 3`、`Mistral` 等），精煉出「市場趨勢總結」與「五大重點新聞卡片」，附帶**偏多 / 偏空 / 中性**彩色徽章標籤。
 * **可切換語言模式（`LANGUAGE`）**：支援 `"BILINGUAL"`（英繁雙語對照）、`"EN"`（純英文）與 `"ZH"`（純繁中）三種輸出模式。
-* **零伺服器全自動排程**：利用 **GitHub Actions** 雲端定時自動執行，並透過 Gmail SMTP 穩定寄送 HTML 簡報。
+- **零伺服器全自動排程：** 利用 GitHub Actions 搭配外部免費排程服務（如 cron-job.org）定時透過 `workflow_dispatch` API 準時觸發執行，避免 GitHub 原生 cron 排程延遲或漏跑，並透過 Gmail SMTP 穩定寄送 HTML 簡報。
 
 ### 🛠️ 技術棧
 
@@ -87,7 +96,18 @@ Hi! 這是一個基於 **Python**、**yfinance**、**Matplotlib**、**OpenRouter
    * `APP_PASSWORD`：Google帳號生成的16位元[應用程式密碼]。
    * `RECEIVER_EMAIL`：接收每日美股簡報的目標信箱。
 3. *（可自行修改）* 可直接在 `daily_news.py` 頂部自訂 `LANGUAGE` 語言模式、`WATCHLIST` 觀察清單或 `CHART_SYMBOLS` 繪圖標的。
-
+4. **設定準時外部排程觸發（`cron-job.org` + `workflow_dispatch`）：**
+   - 由於 GitHub Actions 原生 `schedule` 在高負載時可能延遲或略過執行，本專案改用外部排程搭配 `workflow_dispatch` 確保每日準時寄信。
+   - 前往 GitHub 產生一組 **Fine-grained Personal Access Token**（`Settings -> Developer settings -> Personal access tokens -> Fine-grained tokens`），僅針對本專案開啟 **Actions: Read and write** 權限。
+   - 前往免費排程服務 **cron-job.org** 建立每日任務（例如設定時區 `Asia/Hong_Kong`、時間 `08:30`），並填入以下請求設定：
+     - **Request method：** `POST`
+     - **URL：** `https://api.github.com/repos/<YOUR_USERNAME>/<YOUR_REPO>/actions/workflows/daily.yml/dispatches`
+     - **Headers：**
+       - `Authorization`：`Bearer <你的_GITHUB_PAT>`
+       - `Accept`：`application/vnd.github+json`
+     - **Request body：** `{"ref":"main"}`
+    
+     
 ### 🎨 視覺效果
 <img width="836" height="912" alt="image" src="https://github.com/user-attachments/assets/4593e112-f84c-4ff1-b331-8e1c4b3843fc" />
 
