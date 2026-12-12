@@ -1,3 +1,4 @@
+import re
 import os
 import io
 import yfinance as yf
@@ -213,7 +214,7 @@ if LANGUAGE == "EN":
     </h3>
     <div style="background-color: #ffffff; border: 1px solid #e0e0e0; border-radius: 6px; padding: 12px 16px; margin-bottom: 12px;">
         <div style="font-size: 14px; color: #111;">
-            <b>[Takeaway Title]:</b> Concise English analysis sentence.
+            <b>{{ENGLISH_TAKEAWAY_TITLE}}</b> {{ENGLISH_ANALYSIS_SENTENCE}}
         </div>
     </div>
     <!-- Repeat the above block for 3 takeaways total -->
@@ -223,7 +224,7 @@ if LANGUAGE == "EN":
     </h3>
     <div style="background-color: #f8f9fa; border: 1px solid #e8eaed; border-left: 4px solid #1a73e8; border-radius: 6px; padding: 14px 16px; margin-bottom: 20px;">
         <div style="font-size: 16px; font-weight: bold; color: #111; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed #dcdcdc;">
-            1. [Catchy English News Headline]
+            1. {{ENGLISH_NEWS_HEADLINE}}
         </div>
         <div style="font-size: 13px; margin-bottom: 8px;">
             <b>Related Tickers:</b> <span style="color: #1a73e8; font-weight: bold;">TICKER1, TICKER2</span>
@@ -249,7 +250,7 @@ elif LANGUAGE == "ZH":
     </h3>
     <div style="background-color: #ffffff; border: 1px solid #e0e0e0; border-radius: 6px; padding: 12px 16px; margin-bottom: 12px;">
         <div style="font-size: 14px; color: #111;">
-            <b>[繁體中文重點標題]：</b>繁體中文簡潔分析（前面不要加任何圓點）。
+            <b>{{繁體中文重點標題}}</b> {{繁體中文簡潔分析，前面不要加任何圓點}}
         </div>
     </div>
     <!-- 重複以上區塊共 3 點重點總結 -->
@@ -259,7 +260,7 @@ elif LANGUAGE == "ZH":
     </h3>
     <div style="background-color: #f8f9fa; border: 1px solid #e8eaed; border-left: 4px solid #1a73e8; border-radius: 6px; padding: 14px 16px; margin-bottom: 20px;">
         <div style="font-size: 16px; font-weight: bold; color: #111; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed #dcdcdc;">
-            1. [吸引人的繁體中文新聞主標題]
+            1. {{繁體中文新聞主標題}}
         </div>
         <div style="font-size: 13px; margin-bottom: 8px;">
             <b>相關標的：</b> <span style="color: #1a73e8; font-weight: bold;">TICKER1, TICKER2</span>
@@ -285,10 +286,10 @@ else:
     </h3>
     <div style="background-color: #ffffff; border: 1px solid #e0e0e0; border-radius: 6px; padding: 12px 16px; margin-bottom: 12px;">
         <div style="font-size: 14px; color: #111; margin-bottom: 4px;">
-            <b>[English Takeaway Title]:</b> English concise analysis sentence.
+            <b>{{ENGLISH_TAKEAWAY_TITLE}}</b> {{ENGLISH_ANALYSIS_SENTENCE}}
         </div>
         <div style="font-size: 13px; color: #555;">
-            <b>[繁體中文重點標題]：</b>繁體中文簡潔分析（前面不要加任何圓點）。
+            <b>{{繁體中文重點標題}}</b> {{繁體中文簡潔分析，前面不要加任何圓點}}
         </div>
     </div>
     <!-- Repeat the above takeaway block for 3 takeaways total -->
@@ -298,10 +299,10 @@ else:
     </h3>
     <div style="background-color: #f8f9fa; border: 1px solid #e8eaed; border-left: 4px solid #1a73e8; border-radius: 6px; padding: 14px 16px; margin-bottom: 20px;">
         <div style="font-size: 16px; font-weight: bold; color: #111; line-height: 1.4;">
-            1. [Catchy English News Headline]
+            1. {{ENGLISH_NEWS_HEADLINE}}
         </div>
         <div style="font-size: 14px; font-weight: bold; color: #444; margin-top: 2px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed #dcdcdc;">
-            [吸引人的繁體中文新聞主標題]
+            {{繁體中文新聞主標題}}
         </div>
         <div style="font-size: 13px; margin-bottom: 8px;">
             <b>Related Tickers / 相關標的：</b> <span style="color: #1a73e8; font-weight: bold;">TICKER1, TICKER2</span>
@@ -333,7 +334,8 @@ CRITICAL FORMATTING RULES:
 2. DO NOT use <ul> or <li> bullet lists anywhere in your response (no black bullet dots).
 3. Strictly follow the exact <div> card layout and inline CSS styles shown in the template below, writing ONLY in the language(s) shown in the template.
 4. Ensure generous spacing between each news item.
-5. For the sentiment badge <span>, set style to:
+5. The template contains placeholders in double curly braces, like {{ENGLISH_TAKEAWAY_TITLE}}. Replace EVERY placeholder with your own words. NEVER output the braces, the placeholder names, or labels such as [English Takeaway Title] or [繁體中文重點標題] in your reply.
+6. For the sentiment badge <span>, set style to:
    - Bullish / 偏多: background-color:#e6f4ea; color:#137333;
    - Bearish / 偏空: background-color:#fce8e6; color:#c5221f;
    - Neutral / Mixed / 中性: background-color:#e8eaed; color:#3c4043;
@@ -361,6 +363,9 @@ try:
     ai_report = response.choices[0].message.content
     if ai_report:
         ai_report = ai_report.replace("```html", "").replace("```", "").strip()
+        # Safety net: strip any template labels/placeholders the model copied literally
+        ai_report = re.sub(r'\[(English Takeaway Title|Takeaway Title|繁體中文重點標題)\]\s*[:：]\s*', '', ai_report)
+        ai_report = re.sub(r'\{\{[^}]*\}\}', '', ai_report)
 except Exception as e:
     print(f"AI model error: {e}", flush=True)
 
