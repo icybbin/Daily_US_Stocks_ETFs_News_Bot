@@ -1,5 +1,6 @@
 import re
 import os
+import time
 import io
 import yfinance as yf
 import matplotlib.pyplot as plt
@@ -351,26 +352,44 @@ CRITICAL FORMATTING RULES:
 
 
 ai_report = ""
-try:
-    print("Trying model: openrouter/free...", flush=True)
-    response = client.chat.completions.create(
-        model="openrouter/free",
-        messages=[
-            {"role": "system", "content": sys_role},
-            {"role": "user", "content": prompt}
-        ]
-    )
-    ai_report = response.choices[0].message.content
-    if ai_report:
-        ai_report = ai_report.replace("```html", "").replace("```", "").strip()
-        # Safety net: strip any template labels/placeholders the model copied literally
-        ai_report = re.sub(r'\[(English Takeaway Title|Takeaway Title|繁體中文重點標題)\]\s*[:：]\s*', '', ai_report)
-        ai_report = re.sub(r'\{\{[^}]*\}\}', '', ai_report)
-except Exception as e:
-    print(f"AI model error: {e}", flush=True)
+# Free-tier limits are often momentary or provider-specific, so retry once
+# after a wait, then fall back to specific free models. The table/charts
+# still go out either way; total failure only loses the AI section.
+AI_MODELS = [
+    "openrouter/free",
+    "openrouter/free",
+    "google/gemma-4-31b-it:free",
+    "nvidia/nemotron-3.5-lightning:free",
+]
+for attempt, model_name in enumerate(AI_MODELS, start=1):
+    if attempt > 1:
+        time.sleep(60)
+    try:
+        print(f"Trying model: {model_name} (attempt {attempt}/{len(AI_MODELS)})...", flush=True)
+        response = client.chat.completions.create(
+            model=model_name,
+            messages=[
+                {"role": "system", "content": sys_role},
+                {"role": "user", "content": prompt}
+            ]
+        )
+        ai_report = response.choices[0].message.content
+        if ai_report:
+            ai_report = ai_report.replace("```html", "").replace("```", "").strip()
+            # Safety net: strip any template labels/placeholders the model copied literally
+            ai_report = re.sub(r'\[(English Takeaway Title|Takeaway Title|繁體中文重點標題)\]\s*[:：]\s*', '', ai_report)
+            ai_report = re.sub(r'\{\{[^}]*\}\}', '', ai_report)
+            if ai_report:
+                break
+        print(f"AI model {model_name} returned empty content.", flush=True)
+        ai_report = ""
+    except Exception as e:
+        # Log the real error in Actions; email wording stays generic because
+        # not every failure is actually a rate limit.
+        print(f"AI model error {model_name} (attempt {attempt}/{len(AI_MODELS)}): {type(e).__name__}: {e}", flush=True)
 
 if not ai_report:
-    ai_report = "<p>AI news analysis temporarily unavailable due to free API rate limit. Please check the market table and charts above.</p>"
+    ai_report = "<p>AI news analysis is temporarily unavailable today. Please check the market table and charts above.</p>"
 
 full_html = f"""
 <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 680px; margin: 0 auto; color: #222; line-height: 1.6;">
