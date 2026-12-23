@@ -340,6 +340,8 @@ CRITICAL FORMATTING RULES:
    - Bullish / 偏多: background-color:#e6f4ea; color:#137333;
    - Bearish / 偏空: background-color:#fce8e6; color:#c5221f;
    - Neutral / Mixed / 中性: background-color:#e8eaed; color:#3c4043;
+7. NUMBER UNITS: million = 百萬, billion = 十億, trillion = 萬億. Convert carefully: $687.4 million = 6.874 億美元 (NOT 687.4 億); $19 billion = 190 億美元 (NOT 1,900 億). The first time a large amount appears in the Chinese text, keep the original English figure in parentheses, e.g. 6.874 億美元（$687.4 million）, so readers can cross-check. Never change a number's magnitude when translating.
+8. TRANSLATION FIDELITY: The Chinese text must translate the English text directly above it — same company, same person, same event, same numbers. Morgan Stanley = 摩根士丹利 (NOT 摩根大通, which is JPMorgan); Nvidia = 輝達. Never copy another item's Chinese text into this item.
 
 {html_template}
 
