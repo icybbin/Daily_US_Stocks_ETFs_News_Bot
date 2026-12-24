@@ -2,6 +2,7 @@ import re
 import os
 import time
 import io
+import math
 import yfinance as yf
 import matplotlib.pyplot as plt
 from openai import OpenAI
@@ -50,9 +51,14 @@ for symbol, (en_name, zh_name) in WATCHLIST.items():
         hist = yf.Ticker(symbol).history(period="2mo")
         if len(hist) < 2:
             continue
-        close = hist["Close"].iloc[-1]
-        prev = hist["Close"].iloc[-2]
-        pct = ((close - prev) / prev) * 100
+        closes = hist["Close"].dropna()
+        if len(closes) < 2:
+            continue
+        close = closes.iloc[-1]
+        prev = closes.iloc[-2]
+        pct = ((close - prev) / prev) * 100 if prev else float("nan")
+        pct_valid = math.isfinite(pct)
+        pct_text = f"{'+' if pct_valid and pct > 0 else ''}{pct:.2f}%" if pct_valid else "—"
         ma5 = hist["Close"].tail(5).mean()
         ma20 = hist["Close"].tail(20).mean()
 
@@ -81,8 +87,8 @@ for symbol, (en_name, zh_name) in WATCHLIST.items():
 
         # US market convention: Green for up, Red for down
                # US market convention: Green for up, Red for down
-        color = "#188038" if pct > 0 else ("#d93025" if pct < 0 else "#555")
-        sign = "+" if pct > 0 else ""
+        color = "#188038" if pct_valid and pct > 0 else ("#d93025" if pct_valid and pct < 0 else "#555")
+        sign = "+" if pct_valid and pct > 0 else ""
 
         # Sparkline 
         spark_data = hist["Close"].tail(30)
@@ -99,7 +105,7 @@ for symbol, (en_name, zh_name) in WATCHLIST.items():
         chart_images.append((spark_cid, buf_sp.read()))
         # -------------------------------------------------------
 
-        stock_lines.append(f"- {en_name} ({symbol}): Price ${close:.2f}, Daily Change {sign}{pct:.2f}%, Trend: {trend_en}")
+        stock_lines.append(f"- {en_name} ({symbol}): Price ${close:.2f}, Daily Change {pct_text}, Trend: {trend_en}")
         table_rows += f"""
         <tr>
             <td style="padding:8px; border-bottom:1px solid #eee;"><b>{symbol}</b><br>{display_name}</td>
@@ -107,7 +113,7 @@ for symbol, (en_name, zh_name) in WATCHLIST.items():
                 <img src="cid:{spark_cid}" style="width:90px; height:28px; display:block; margin:0 auto;">
             </td>
             <td style="padding:8px; border-bottom:1px solid #eee; text-align:right;"><b>${close:.2f}</b></td>
-            <td style="padding:8px; border-bottom:1px solid #eee; text-align:right; color:{color};"><b>{sign}{pct:.2f}%</b></td>
+            <td style="padding:8px; border-bottom:1px solid #eee; text-align:right; color:{color};"><b>{pct_text}</b></td>
             <td style="padding:8px; border-bottom:1px solid #eee;">{trend}</td>
         </tr>
         """
@@ -124,7 +130,7 @@ for symbol, (en_name, zh_name) in WATCHLIST.items():
             plt.plot(dates, plot_data["MA5"], label="MA5", color="#f9ab00", linestyle="--", linewidth=1.2)
             plt.plot(dates, plot_data["MA20"], label="MA20", color="#e37400", linestyle=":", linewidth=1.2)
 
-            plt.title(f"{symbol} ({en_name}) - 30-Day Trend (${close:.2f} | {sign}{pct:.2f}%)", fontsize=10, fontweight="bold")
+            plt.title(f"{symbol} ({en_name}) - 30-Day Trend (${close:.2f} | {pct_text})", fontsize=10, fontweight="bold")
             plt.xticks(dates[::5], fontsize=8)
             plt.yticks(fontsize=8)
             plt.grid(True, linestyle="--", alpha=0.4)
@@ -341,7 +347,7 @@ CRITICAL FORMATTING RULES:
    - Bearish / 偏空: background-color:#fce8e6; color:#c5221f;
    - Neutral / Mixed / 中性: background-color:#e8eaed; color:#3c4043;
 7. NUMBER UNITS: million = 百萬, billion = 十億, trillion = 萬億. Convert carefully: $687.4 million = 6.874 億美元 (NOT 687.4 億); $19 billion = 190 億美元 (NOT 1,900 億). The first time a large amount appears in the Chinese text, keep the original English figure in parentheses, e.g. 6.874 億美元（$687.4 million）, so readers can cross-check. Never change a number's magnitude when translating.
-8. TRANSLATION FIDELITY: The Chinese text must translate the English text directly above it — same company, same person, same event, same numbers. Morgan Stanley = 摩根士丹利 (NOT 摩根大通, which is JPMorgan); Nvidia = 輝達. Never copy another item's Chinese text into this item.
+8. TRANSLATION FIDELITY: The Chinese text must translate the English text directly above it — same company, same person, same event, same numbers. Use ONLY these fixed Chinese names for watchlist tickers: SPY = 標普500 ETF; QQQ = 納指100 ETF; VOO = Vanguard 標普500; VTI = Vanguard 全美股市; NVDA = 輝達; AAPL = 蘋果; MSFT = 微軟; TSLA = 特斯拉. NVDA is NOT 納斯達克 and VOO is NOT 道瓊斯. Morgan Stanley = 摩根士丹利 (NOT 摩根大通, which is JPMorgan). For any company not in this fixed list, keep its English name in the Chinese text; do not invent or guess a Chinese name. Never copy another item's Chinese text into this item.
 
 {html_template}
 
